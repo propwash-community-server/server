@@ -139,6 +139,9 @@ projectiles, their boat items and every boat within 16 blocks of them, and lets 
 works on every server: `mods/crossserver` remembers it and sets the `propwash.exempt` tag on each
 server the player arrives on (over rcon), so a `/tag` set by hand doesn't last.
 
+Levers and buttons: `mods/tweaks` lets each player use one every 0.1 seconds (2 ticks), so click spam on
+a big redstone build can't pile up in one tick until the watchdog stops the server.
+
 A dropped item (Q, out of the inventory, from the creative menu) doesn't land on the ground, except
 for `propwash.exempt` players: on the hub, freestyle, race and plots our Fabric mod
 [`mods/tweaks`](../mods/tweaks/) (rebuilt like `mods/quiet`) puts it back into the inventory (what
