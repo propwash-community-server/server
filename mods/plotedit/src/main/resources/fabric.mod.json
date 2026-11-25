@@ -3,7 +3,7 @@
   "id": "plotedit",
   "version": "${version}",
   "name": "PlotEdit",
-  "description": "WorldEdit for players on plots: only where FabricPlots lets them build, with block limits per command and per time window, higher with propwash.plotedit.staff (config/plotedit.properties).",
+  "description": "WorldEdit for players on plots: only where FabricPlots (or Flan, without it) lets them build, with block limits per command and per time window, higher with propwash.plotedit.staff (config/plotedit.properties).",
   "license": "MIT",
   "environment": "server",
   "entrypoints": {
@@ -14,7 +14,6 @@
     "java": ">=25",
     "minecraft": "~26.3",
     "fabric-api": "*",
-    "worldedit": "*",
-    "fabricplots": "*"
+    "worldedit": "*"
   }
 }

@@ -117,7 +117,7 @@ final class Monitor {
         }
         if (hits.size() >= limitAlertCount) {
             hits.clear(); // one notice per run of hits
-            alert(server, name + " hit the WorldEdit limits " + limitAlertCount + " times in 10 minutes (on plots).");
+            alert(server, name + " hit the WorldEdit limits " + limitAlertCount + " times in 10 minutes.");
         }
     }
 
@@ -132,9 +132,9 @@ final class Monitor {
                     .map(e -> edits.containsKey(e.getKey()) ? edits.get(e.getKey()).name + " " + e.getValue() + " blocks (" + edits.get(e.getKey()).command + ")" : e.getValue() + " blocks")
                     .collect(Collectors.joining(", "));
             write("LAG  " + ms + " ms tick during WorldEdit: " + who);
-            PlotEdit.LOGGER.warn("{} ms tick during WorldEdit on plots: {}", ms, who);
+            PlotEdit.LOGGER.warn("{} ms tick during WorldEdit: {}", ms, who);
             if (ms >= lagAlertMs) {
-                alert(server, "Lag: a " + ms + " ms tick during WorldEdit on plots by " + who + ".");
+                alert(server, "Lag: a " + ms + " ms tick during WorldEdit by " + who + ".");
             }
         }
         // Edits with changes in this tick are still going; the others are done.
@@ -145,7 +145,7 @@ final class Monitor {
                 edit.slowestTickMs = Math.max(edit.slowestTickMs, ms);
             } else {
                 write("EDIT " + edit.name + " | " + edit.command + " | " + edit.changed + " changed, " + edit.skipped
-                        + " skipped (not their plot) | " + (edit.last - edit.start) + " ms, slowest tick "
+                        + " skipped (not allowed there) | " + (edit.last - edit.start) + " ms, slowest tick "
                         + edit.slowestTickMs + " ms" + (edit.limit == null ? "" : " | stopped: " + edit.limit));
                 it.remove();
             }
