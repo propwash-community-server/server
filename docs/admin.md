@@ -150,6 +150,14 @@ A dropped item (Q, out of the inventory, from the creative menu) doesn't land on
 for `propwash.exempt` players: on the hub, freestyle, race and plots our Fabric mod
 [`mods/tweaks`](../mods/tweaks/) (rebuilt like `mods/quiet`) puts it back into the inventory (what
 doesn't fit is deleted), on limbo the `nodrop` datapack deletes it.
+
+Items a creative player puts in their inventory (creative menu, saved hotbars, moving items around)
+are cleaned by `mods/tweaks` (CreativeItems), except for `/exempt` admins: attribute
+modifiers (scale, damage, speed), tool/weapon/food/equipment changes, entity and block entity data
+and loot tables go back to what the item normally has, enchantments are capped at their maximum
+level and custom potion effects are removed, also inside shulker boxes and bundles. Names, colours,
+patterns and other mods' data (drones) stay. The player sees it in the action bar and the server log
+has the item as it was ("Cleaned a creative item from").
 `mods/tweaks` also makes vanishing and
 un-vanishing show at once: the Vanish mod left that to vanilla, which only re-checks who sees whom
 when someone moves into another 16-block section. That part hooks into Vanish by name; after
