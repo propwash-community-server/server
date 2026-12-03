@@ -153,8 +153,8 @@ permissions = [
 # supporter n whole months in a row (LuckPerms meta propwash-supporter-since, which the mod sets when
 # the supporter group comes and clears when it goes); nobody is made a member. Each gives one built-in
 # preset as it is (propwash.trails.preset.<name>): supporter1 in the first month, supporter2 in the
-# second, supporter3 in the fourth, supporter4 in the sixth. Once reached the mod sets it on the player,
-# so it stays theirs after the streak ends (usable whenever they're a supporter: propwash.trails.use).
+# second, supporter3 in the fourth, supporter4 in the sixth, while the streak lasts (trails 1.4.0-pw2 no
+# longer keeps them on the player; usable whenever they're a supporter: propwash.trails.use).
 [groups.trails-streak-0]
 permissions = ["propwash.trails.preset.supporter1"]
 
@@ -262,6 +262,19 @@ permissions = [
     # /dronetp <player>: to a player's drone; /kill drone <player>: remove it (mods/tweaks).
     "propwash.dronetp.others",
     "propwash.dronekill",
+    # The new drone trails, staff only for now (mods/trails; the presets are in LuckPerms group trails-presets,
+    # docs/admin.md#drone-trails). Usable with propwash.trails.use, which they have through supporter.
+    "propwash.trails.preset.dna",
+    "propwash.trails.preset.warpgate",
+    "propwash.trails.preset.afterburner",
+    "propwash.trails.preset.atom",
+    "propwash.trails.preset.heartbeat",
+    "propwash.trails.preset.galaxy",
+    "propwash.trails.preset.lightning",
+    "propwash.trails.preset.bubbles",
+    "propwash.trails.preset.speedflame",
+    "propwash.trails.preset.hearts",
+    "propwash.trails.preset.ash",
 ]
 
 # Moderators: everything supporters have, plus these and nothing else. /help shows them all
@@ -330,6 +343,19 @@ permissions = [
     # /dronetp <player>: to a player's drone; /kill drone <player>: remove it (mods/tweaks).
     "propwash.dronetp.others",
     "propwash.dronekill",
+    # The new drone trails, staff only for now (mods/trails; the presets are in LuckPerms group trails-presets,
+    # docs/admin.md#drone-trails). Usable with propwash.trails.use, which they have through supporter.
+    "propwash.trails.preset.dna",
+    "propwash.trails.preset.warpgate",
+    "propwash.trails.preset.afterburner",
+    "propwash.trails.preset.atom",
+    "propwash.trails.preset.heartbeat",
+    "propwash.trails.preset.galaxy",
+    "propwash.trails.preset.lightning",
+    "propwash.trails.preset.bubbles",
+    "propwash.trails.preset.speedflame",
+    "propwash.trails.preset.hearts",
+    "propwash.trails.preset.ash",
 ]
 
 [groups.staff]
@@ -401,6 +427,21 @@ permissions = [
     "propwash.dronekill",
     # /sign: colours and click commands on signs (mods/signs).
     "propwash.sign",
+    # Minigames: /minigames npc|dronestand|leaderboard, setting up its lobby (Javi's minigames mod).
+    "propwash.minigames.admin server=minigames",
+    # The new drone trails, staff only for now (mods/trails; the presets are in LuckPerms group trails-presets,
+    # docs/admin.md#drone-trails). Usable with propwash.trails.use, which they have through supporter.
+    "propwash.trails.preset.dna",
+    "propwash.trails.preset.warpgate",
+    "propwash.trails.preset.afterburner",
+    "propwash.trails.preset.atom",
+    "propwash.trails.preset.heartbeat",
+    "propwash.trails.preset.galaxy",
+    "propwash.trails.preset.lightning",
+    "propwash.trails.preset.bubbles",
+    "propwash.trails.preset.speedflame",
+    "propwash.trails.preset.hearts",
+    "propwash.trails.preset.ash",
 ]
 
 [groups.admin]

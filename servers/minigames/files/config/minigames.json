@@ -1,0 +1,54 @@
+{
+  "partySize": 8,
+  "countdownSeconds": 5,
+  "resultsSeconds": 8,
+  "sheepJoust": {
+    "seconds": 180,
+    "sheep": 100
+  },
+  "hideAndSeek": {
+    "dimension": "maps:mosslorn",
+    "minX": -637,
+    "maxX": 460,
+    "minZ": -590,
+    "maxZ": 880,
+    "size": 256,
+    "mobs": 10,
+    "hideSeconds": 10,
+    "seconds": 180,
+    "glowSeconds": 20,
+    "dropHeight": 16,
+    "rounds": [
+      "minecraft:horse",
+      "minecraft:llama",
+      "minecraft:cow",
+      "minecraft:sheep",
+      "minecraft:cat",
+      "minecraft:chicken"
+    ]
+  },
+  "runner": {
+    "source": "maps:mosslorn",
+    "width": 28,
+    "depth": 10,
+    "ceiling": 30,
+    "wallStartSpeed": 10.0,
+    "wallMaxSpeed": 24.0,
+    "wallRampSeconds": 240,
+    "wallMaxGap": 40,
+    "rampCells": 60,
+    "crashSpeedDrop": 6.0
+  },
+  "battleRoyale": {
+    "dimension": "maps:battle_royale",
+    "minX": -460,
+    "maxX": 460,
+    "minZ": -460,
+    "maxZ": 460,
+    "seconds": 600,
+    "health": 10,
+    "startLoot": 25,
+    "maxLoot": 50,
+    "lootSeconds": 5
+  }
+}

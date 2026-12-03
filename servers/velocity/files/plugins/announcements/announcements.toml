@@ -18,6 +18,7 @@ hub = "chat"
 freestyle = "chat"
 race = "chat"
 plots = "chat"
+minigames = "chat"
 
 # Reminder to link Discord, only for players who haven't (no propwash.linked, which the Discord bot sets
 # on /link), apart from the announcements below: in chat every every_minutes (after the prefix), and a

@@ -1,0 +1,7 @@
+title = "Desert Storm"
+author = "FPVGilbert"
+rank = "Advanced"
+# Shown as [Micro] after the course in /race.
+tags = ["Micro"]
+# FPVGilbert's "Village Track" save (race/maps/desert_storm.tar.gz in the store); the course is around 2869..2898, 2154..2199.
+border = { x = 2883.5, z = 2176.5, size = 320 }

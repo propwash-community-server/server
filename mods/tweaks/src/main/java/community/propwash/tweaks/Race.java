@@ -52,6 +52,8 @@ import net.minecraft.world.level.storage.LevelResource;
  * with such title (author) lines is listed under them, and so is the only course on a map with a title line. A map made by more than one person has
  * "credits.<namespace>.<path> = Uncrashed map by SHO|Adapted by pincil" (the deploy writes them from the map's credits):
  * /race shows those lines under its courses instead of "by <owner>".
+ * Tags ("tags.<namespace>.<path> = Micro|...", the deploy writes them from the map's tags) show after its
+ * courses' names in /race, as "[Micro]", whatever the map's ranking.
  *
  * With "map = race" in config/tweaks.properties (the race server), /map is the same as /race, and /rtp (also
  * /map rtp, and so the rtp mannequin) takes you to the start of a random course from the /race list, another map than
@@ -438,6 +440,7 @@ final class Race {
         // ones. One course a line: its name (click to go), then who built it.
         java.util.Map<String, Tier> ranks = ranks();
         java.util.Map<String, List<String>> credits = credits();
+        java.util.Map<String, List<String>> tags = tags();
         MutableComponent line = Component.literal("Race courses (click one to go there):").withStyle(ChatFormatting.GRAY);
         for (Tier tier : Tier.values()) {
             List<Course> these = courses.stream().filter(c -> ranks.get(c.dimension()) == tier).toList();
@@ -445,18 +448,19 @@ final class Race {
             if (these.isEmpty()) {
                 line.append(Component.literal("\n » none yet").withStyle(ChatFormatting.DARK_GRAY));
             }
-            these.forEach(c -> courseLine(line, c, credits));
+            these.forEach(c -> courseLine(line, c, credits, tags));
         }
         List<Course> unranked = courses.stream().filter(c -> !ranks.containsKey(c.dimension())).toList();
         if (!unranked.isEmpty()) {
             line.append(Component.literal("\nUnranked").withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD));
-            unranked.forEach(c -> courseLine(line, c, credits));
+            unranked.forEach(c -> courseLine(line, c, credits, tags));
         }
         source.sendSuccess(() -> line, false);
         return courses.size();
     }
 
-    private static void courseLine(MutableComponent line, Course c, java.util.Map<String, List<String>> credits) {
+    private static void courseLine(MutableComponent line, Course c, java.util.Map<String, List<String>> credits,
+                                   java.util.Map<String, List<String>> tags) {
         // The whole entry (arrow, name and credits) is one click target; hovering shows the command
         // and, for maps credited to more than one person, who did what.
         List<String> roles = credits.get(c.dimension());
@@ -469,6 +473,9 @@ final class Race {
                 .withHoverEvent(new HoverEvent.ShowText(hover)));
         entry.append(Component.literal(" » ").withStyle(ChatFormatting.DARK_GRAY))
                 .append(Component.literal(c.title()).withStyle(ChatFormatting.WHITE));
+        for (String tag : tags.getOrDefault(c.dimension(), List.of())) {
+            entry.append(Component.literal(" [" + tag + "]").withStyle(ChatFormatting.AQUA));
+        }
         if (roles != null) {
             // One line: "by Skinmanjoe & Itsj5j6j7", the names in Propwash Yellow.
             List<String> names = roles.stream().map(r -> {
@@ -511,6 +518,18 @@ final class Race {
             }
         });
         return credits;
+    }
+
+    /** Map tags (e.g. Micro), by dimension: "tags.<namespace>.<path> = <tag>|<tag>...". */
+    private static java.util.Map<String, List<String>> tags() {
+        java.util.Map<String, List<String>> tags = new java.util.HashMap<>();
+        byDimension("tags.").forEach((dimension, text) -> {
+            List<String> list = java.util.Arrays.stream(text.split("\\|")).map(String::strip).filter(t -> !t.isEmpty()).toList();
+            if (!list.isEmpty()) {
+                tags.put(dimension, list);
+            }
+        });
+        return tags;
     }
 
     /** /rtp on the race server: a random course from the /race list, on another map than the player's if there is one. */

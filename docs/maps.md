@@ -215,6 +215,19 @@ After Halloween, in this order:
 4. Deploy, then delete `world/datapacks/halloween-lobby-datapack.zip` on each server (deploys copy
    `files/` but never delete) and restart them.
 
+## Christmas snow
+
+From December 2026 the hub spawn (`maps:spawn`, a snowy copy of the lobby built on dev) has the `snowfall`
+datapack (`servers/hub/files/world/datapacks/snowfall/`): snowflakes above each player within 160 blocks of a
+marker tagged `snowfall.center` (it came with the map, at the spawn), random gusts, and snow that builds up
+very slowly on a random column within 160 blocks of the marker, only while those chunks are loaded. It uses no
+weather or snowy biome (those would freeze water and rain in every hub world). Settings are scores on the
+`snowfall` objective, kept across restarts: `#on` (1/0, build-up), `#every` (ticks between build-up tries,
+140), `#max` (layers, 3), `#pevery` (ticks between flake bursts, 10), `#flakes` (1/0), `#gustchance` (per
+mille, 5); for example `/scoreboard players set #every snowfall 70`. After Christmas: `#on 0` stops the
+build-up (the snow stays), `#flakes 0` the flakes; remove the datapack from the repo and kill the marker to
+end it.
+
 ## In game
 
 Spawns and spots are [Essential Commands](https://modrinth.com/mod/essential-commands) warps stored

@@ -1,0 +1,460 @@
+{
+ "values": [
+  {
+   "id": "#minecraft:fences",
+   "required": false
+  },
+  {
+   "id": "#minecraft:walls",
+   "required": false
+  },
+  {
+   "id": "#minecraft:fence_gates",
+   "required": false
+  },
+  {
+   "id": "#minecraft:wool_carpets",
+   "required": false
+  },
+  {
+   "id": "#minecraft:pressure_plates",
+   "required": false
+  },
+  {
+   "id": "#minecraft:buttons",
+   "required": false
+  },
+  {
+   "id": "#minecraft:rails",
+   "required": false
+  },
+  {
+   "id": "#minecraft:all_signs",
+   "required": false
+  },
+  {
+   "id": "#minecraft:banners",
+   "required": false
+  },
+  {
+   "id": "#minecraft:doors",
+   "required": false
+  },
+  {
+   "id": "#minecraft:trapdoors",
+   "required": false
+  },
+  {
+   "id": "#minecraft:beds",
+   "required": false
+  },
+  {
+   "id": "#minecraft:candles",
+   "required": false
+  },
+  {
+   "id": "#minecraft:candle_cakes",
+   "required": false
+  },
+  {
+   "id": "#minecraft:flower_pots",
+   "required": false
+  },
+  {
+   "id": "#minecraft:flowers",
+   "required": false
+  },
+  {
+   "id": "#minecraft:saplings",
+   "required": false
+  },
+  {
+   "id": "#minecraft:replaceable",
+   "required": false
+  },
+  {
+   "id": "#minecraft:snow_layer_cannot_survive_on",
+   "required": false
+  },
+  {
+   "id": "#minecraft:climbable",
+   "required": false
+  },
+  {
+   "id": "#minecraft:cauldrons",
+   "required": false
+  },
+  {
+   "id": "#minecraft:anvil",
+   "required": false
+  },
+  {
+   "id": "#minecraft:campfires",
+   "required": false
+  },
+  {
+   "id": "#minecraft:crops",
+   "required": false
+  },
+  {
+   "id": "minecraft:ice",
+   "required": false
+  },
+  {
+   "id": "minecraft:packed_ice",
+   "required": false
+  },
+  {
+   "id": "minecraft:blue_ice",
+   "required": false
+  },
+  {
+   "id": "minecraft:frosted_ice",
+   "required": false
+  },
+  {
+   "id": "minecraft:glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:iron_bars",
+   "required": false
+  },
+  {
+   "id": "minecraft:chain",
+   "required": false
+  },
+  {
+   "id": "minecraft:iron_chain",
+   "required": false
+  },
+  {
+   "id": "minecraft:lantern",
+   "required": false
+  },
+  {
+   "id": "minecraft:soul_lantern",
+   "required": false
+  },
+  {
+   "id": "minecraft:copper_lantern",
+   "required": false
+  },
+  {
+   "id": "minecraft:torch",
+   "required": false
+  },
+  {
+   "id": "minecraft:wall_torch",
+   "required": false
+  },
+  {
+   "id": "minecraft:soul_torch",
+   "required": false
+  },
+  {
+   "id": "minecraft:soul_wall_torch",
+   "required": false
+  },
+  {
+   "id": "minecraft:redstone_torch",
+   "required": false
+  },
+  {
+   "id": "minecraft:redstone_wall_torch",
+   "required": false
+  },
+  {
+   "id": "minecraft:copper_torch",
+   "required": false
+  },
+  {
+   "id": "minecraft:copper_wall_torch",
+   "required": false
+  },
+  {
+   "id": "minecraft:end_rod",
+   "required": false
+  },
+  {
+   "id": "minecraft:lightning_rod",
+   "required": false
+  },
+  {
+   "id": "minecraft:hopper",
+   "required": false
+  },
+  {
+   "id": "minecraft:chest",
+   "required": false
+  },
+  {
+   "id": "minecraft:trapped_chest",
+   "required": false
+  },
+  {
+   "id": "minecraft:ender_chest",
+   "required": false
+  },
+  {
+   "id": "minecraft:copper_chest",
+   "required": false
+  },
+  {
+   "id": "minecraft:enchanting_table",
+   "required": false
+  },
+  {
+   "id": "minecraft:daylight_detector",
+   "required": false
+  },
+  {
+   "id": "minecraft:bell",
+   "required": false
+  },
+  {
+   "id": "minecraft:brewing_stand",
+   "required": false
+  },
+  {
+   "id": "minecraft:lectern",
+   "required": false
+  },
+  {
+   "id": "minecraft:cake",
+   "required": false
+  },
+  {
+   "id": "minecraft:cactus",
+   "required": false
+  },
+  {
+   "id": "minecraft:sugar_cane",
+   "required": false
+  },
+  {
+   "id": "minecraft:bamboo",
+   "required": false
+  },
+  {
+   "id": "minecraft:pointed_dripstone",
+   "required": false
+  },
+  {
+   "id": "minecraft:amethyst_cluster",
+   "required": false
+  },
+  {
+   "id": "minecraft:sea_pickle",
+   "required": false
+  },
+  {
+   "id": "minecraft:lily_pad",
+   "required": false
+  },
+  {
+   "id": "minecraft:brown_mushroom",
+   "required": false
+  },
+  {
+   "id": "minecraft:red_mushroom",
+   "required": false
+  },
+  {
+   "id": "minecraft:skeleton_skull",
+   "required": false
+  },
+  {
+   "id": "minecraft:wither_skeleton_skull",
+   "required": false
+  },
+  {
+   "id": "minecraft:zombie_head",
+   "required": false
+  },
+  {
+   "id": "minecraft:player_head",
+   "required": false
+  },
+  {
+   "id": "minecraft:creeper_head",
+   "required": false
+  },
+  {
+   "id": "minecraft:dragon_head",
+   "required": false
+  },
+  {
+   "id": "minecraft:piglin_head",
+   "required": false
+  },
+  {
+   "id": "minecraft:decorated_pot",
+   "required": false
+  },
+  {
+   "id": "minecraft:conduit",
+   "required": false
+  },
+  {
+   "id": "minecraft:stonecutter",
+   "required": false
+  },
+  {
+   "id": "minecraft:grindstone",
+   "required": false
+  },
+  {
+   "id": "minecraft:composter",
+   "required": false
+  },
+  {
+   "id": "minecraft:barrier",
+   "required": false
+  },
+  {
+   "id": "minecraft:light",
+   "required": false
+  },
+  {
+   "id": "minecraft:structure_void",
+   "required": false
+  },
+  {
+   "id": "minecraft:moving_piston",
+   "required": false
+  },
+  {
+   "id": "minecraft:piston_head",
+   "required": false
+  },
+  {
+   "id": "minecraft:repeater",
+   "required": false
+  },
+  {
+   "id": "minecraft:comparator",
+   "required": false
+  },
+  {
+   "id": "minecraft:redstone_wire",
+   "required": false
+  },
+  {
+   "id": "minecraft:tripwire",
+   "required": false
+  },
+  {
+   "id": "minecraft:tripwire_hook",
+   "required": false
+  },
+  {
+   "id": "minecraft:lever",
+   "required": false
+  },
+  {
+   "id": "minecraft:cobweb",
+   "required": false
+  },
+  {
+   "id": "minecraft:scaffolding",
+   "required": false
+  },
+  {
+   "id": "minecraft:flower_pot",
+   "required": false
+  },
+  {
+   "id": "minecraft:big_dripleaf",
+   "required": false
+  },
+  {
+   "id": "minecraft:small_dripleaf",
+   "required": false
+  },
+  {
+   "id": "minecraft:spore_blossom",
+   "required": false
+  },
+  {
+   "id": "minecraft:hanging_roots",
+   "required": false
+  },
+  {
+   "id": "minecraft:turtle_egg",
+   "required": false
+  },
+  {
+   "id": "minecraft:sniffer_egg",
+   "required": false
+  },
+  {
+   "id": "minecraft:frogspawn",
+   "required": false
+  },
+  {
+   "id": "minecraft:white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "minecraft:black_stained_glass_pane",
+   "required": false
+  }
+ ]
+}

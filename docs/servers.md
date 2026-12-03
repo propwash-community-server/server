@@ -58,6 +58,25 @@ lost the maps, warps and race courses of the other. Players get there through th
 (`portal.freestyle`, `portal.race` in the hub's `server.toml`); staff also with `/server freestyle`, `/server race`.
 `equilibrium` is on both, as two copies: its racetrack is to be taken off the Freestyle one.
 
+## Minigames
+
+`minigames` runs Javi's minigames mod ([github.com/Itsj5j6j7/minigames](https://github.com/Itsj5j6j7/minigames),
+jar in the world store): Sheep Joust, Hide and Seek, Battle Royale, Mosslorn Run and Laminar Run. Players
+walk up to a game's mannequin in the lobby (`maps:lobby`), play in parties (`/party`, `/ready`, `/leave`)
+and fly their own drone, pasted once at the lobby's drone stand. Settings are
+[`files/config/minigames.json`](../servers/minigames/files/config/minigames.json); staff set up the lobby with
+`/minigames npc|dronestand|leaderboard` (`propwash.minigames.admin`). Players get there through the hub's
+`portal.minigames` and `/minigames` there; staff also with `/server minigames`.
+
+Its world (lobby, Mosslorn, the Battle Royale map; the games' own `minigames:*` worlds come in the jar) was
+built on dev and put in place by hand before the first deploy, from `minigames/minigames-world-20261203.tar.gz`
+in the world store, like limbo's. It has no `maps/` folder on purpose: the deploy would add `/map`, `/rtp` and
+their datapack; the maps' dimensions are in the world's own `datapacks/maps`, and `/race` there goes to the
+race server. mods/regen is there only so Flan's rules reach every world (drones break nothing there).
+The lobby leaderboards are `text_display` entities in the world; the scores are in
+`world/minigames/leaderboard.json`. To reset them, stop the server and move that file aside (with the
+server running the mod would write its scores back).
+
 ## Race courses
 
 `/race` lists the server's Propwash race courses (one a line, clickable), and `/race <course>` (its

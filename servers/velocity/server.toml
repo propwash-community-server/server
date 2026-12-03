@@ -1,5 +1,6 @@
 type = "velocity"
-ram = "1G"
+# Prod has 16 GB and no swap: heaps trimmed in December 2026 to make room for minigames (it used under 80 MB after GC).
+ram = "512M"
 # Only downloaded if missing: to update, change both url and jar.
 jar = "velocity.jar"
 url = "https://fill-data.papermc.io/v1/objects/35a5596a5468a035d8a32c8de5ebb0dc6b8d8f0cc3ff5169d514aca762af8aa8/velocity-4.2.0-30.jar"
@@ -32,7 +33,7 @@ plugins = [
     # The supporter, helper, mod and staff parts of /help (files/plugins/staffhelp/supporter.txt, helper.txt, mod.txt,
     # help.txt): our mods/staffhelp, built and uploaded by hand.
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/staffhelp-1.3.0.jar",
-    # Announcements every 15 minutes in chat on hub, freestyle, race and plots
+    # Announcements every 15 minutes in chat on hub, freestyle, race, plots and minigames
     # (files/plugins/announcements/announcements.toml): our mods/announcements, built and uploaded by hand.
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/announcements-1.3.0.jar",
     # Joins, server switches, leaves and players online, for graphs later (plugins/stats/*.jsonl, see
