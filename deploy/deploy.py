@@ -979,6 +979,8 @@ for name, cfg in backends.items():
     ranks |= {f"credits.maps.{m['name']}": "|".join(m["credits"]) for m in maps.get(name, []) if m.get("credits")}
     # A map's only course goes by the map's title in /race.
     ranks |= {f"title.maps.{m['name']}": m["title"] for m in maps.get(name, []) if m.get("title")}
+    # Tags (e.g. Micro) show after the map's courses in /race, next to its ranking.
+    ranks |= {f"tags.maps.{m['name']}": "|".join(m["tags"]) for m in maps.get(name, []) if m.get("tags")}
     # Secret maps: not in /race, /map or /rtp, their records not announced or sent to Discord (mods/tweaks SecretMaps).
     ranks |= {f"hidden.maps.{m['name']}": "true" for m in maps.get(name, []) if m.get("hidden")}
     for m in maps.get(name, []):
@@ -987,6 +989,9 @@ for name, cfg in backends.items():
         credits = m.get("credits", [])
         if not isinstance(credits, list) or not all(isinstance(c, str) and c.strip() and "|" not in c for c in credits):
             raise SystemExit(f"servers/{name}/maps/{m['name']}.toml: credits must be a list of lines (without |)")
+        tags = m.get("tags", [])
+        if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() and "|" not in t for t in tags):
+            raise SystemExit(f"servers/{name}/maps/{m['name']}.toml: tags must be a list of words (without |)")
     if ranks:
         tweaks = {**ranks, **cfg.get("config", {}).get("config/tweaks.properties", {})}
         cfg = {**cfg, "config": {**cfg.get("config", {}), "config/tweaks.properties": tweaks}}

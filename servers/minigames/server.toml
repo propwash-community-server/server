@@ -1,0 +1,160 @@
+type = "fabric"
+port = 25576
+# 1G on dev was full in busy rounds (about 1 GB after GC).
+ram = "2G"
+jar = "fabric-server.jar"
+url = "https://meta.fabricmc.net/v2/versions/loader/26.3/0.19.5/1.1.2/server/jar"
+# As freestyle, without worlds, the Discord bridge and Drift Arena's cars.
+# Its world (the lobby, Mosslorn, the Battle Royale map) was built on dev and put in place by hand before
+# the first deploy, like limbo's: minigames/minigames-world-20261203.tar.gz in the world store. No maps/
+# folder on purpose: the deploy would add /map, /rtp and their datapack; the maps' dimensions are in the
+# world's own datapacks/maps.
+mods = [
+    "https://cdn.modrinth.com/data/P7dR8mSH/versions/v2j28coa/fabric-api-0.162.0%2B26.3.jar",
+    "https://cdn.modrinth.com/data/8dI2tmqs/versions/CsEpiziv/FabricProxy-Lite-2.12.0.jar",
+    # Propwash 0.6.0 (final jars, and their add-ons); clients need the same set on every server that runs Propwash.
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/propwash-fabric-26.3-0.6.0.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/justmoreparts-fabric-26.3-1.2.0.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/camdrones-fabric-26.3-1.0.0.jar",
+    # Battle Royale fires from Mob Defense's dispenser mount.
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/mobdefense-fabric-26.3-1.0.0.jar",
+    # The games: Sheep Joust, Hide and Seek, Battle Royale, Mosslorn Run and Laminar Run, with their parties,
+    # lobby NPCs, drone stand and leaderboards (config/minigames.json). By Javi (github.com/Itsj5j6j7/minigames).
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/minigames-0.2.0-26.3.jar",
+    # Drones break nothing here ("propwash:drones_break_blocks" below), but mods/regen also gives every world
+    # without its own Flan rules the overworld's (the lobby, Battle Royale, the games' minigames:* worlds):
+    # without it, players could build there.
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/regen-1.3.0-26.3.jar",
+    "https://cdn.modrinth.com/data/lCC4AmlO/versions/YN9zoh6h/melius-commands-2.1.3%2B26.3.jar",
+    "https://cdn.modrinth.com/data/1u6JkXh5/versions/E7sbeRFx/worldedit-mod-7.4.6-beta-02.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/blockaliases-1.1.1-26.3.jar",
+    "https://cdn.modrinth.com/data/6VdDUivB/versions/KANmt7ie/essential_commands-0.42.0-mc26.3.jar",
+    "https://cdn.modrinth.com/data/Vebnzrzj/versions/DzQPkkXY/LuckPerms-Fabric-5.5.85.jar",
+    "https://cdn.modrinth.com/data/fdZkP5Bb/versions/bpq3ZDRl/vanilla-permissions-0.3.6%2B26.1.2.jar",
+    "https://cdn.modrinth.com/data/Si383TIH/versions/dAcEMeRZ/flan-26.3-1.12.8.b-fabric.jar",
+    "https://cdn.modrinth.com/data/7IbzD4Zm/versions/MBoj4XJ8/SignedVelocity-Fabric-1.5.0.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/quiet-1.2.0-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/tweaks-1.31.0-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/signs-1.0.0-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/seeplayers-1.0.0-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/kits-1.0.0-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/backpack-1.0.0-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/pets/pets-1.10.0-26.3-20261114-1030.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/trails-1.4.0-pw2-26.3.jar",
+    "https://cdn.modrinth.com/data/UL4bJFDY/versions/KgeCcJWw/vanish-1.6.16%2B26.3.jar",
+    "https://cdn.modrinth.com/data/jrDKjZP7/versions/uySsk7v8/InvView-1.4.22-26.3%2B.jar",
+    "https://cdn.modrinth.com/data/kG3hVbBX/versions/Jl1SwQoK/TAB-Bridge%20v6.2.3%20-%20Fabric.jar",
+    "https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/voicebody-1.0.3-26.3.jar",
+]
+
+# /help, in MiniMessage with palette.toml tags.
+help = """
+<brand><bold>Minigames</bold></brand>: drone games. Walk up to a mannequin in the lobby to join one.
+Paste your drone's share code at the drone stand in the lobby to fly your own drone in every game.
+<accent>/party</accent>: your party and its players
+<accent>/ready</accent>: ready for the next round (it starts when everyone is)
+<accent>/leave</accent>: leave the round (back to the lobby), or the party
+"""
+
+# Shown in chat every time a player arrives on the server, in MiniMessage with palette.toml tags.
+welcome = """
+<propwash><bold>Minigames</bold></propwash><muted>: walk up to a mannequin to play, </muted><white>/help</white><muted> for more.</muted>
+"""
+
+# Set on every start. No mobs but the games' own, drones without wear, battery drain, voltage sag or crash
+# disarm, and in Battle Royale dispenser shots that never change blocks nor hit players (the game counts the ammo).
+[gamerules]
+respawn_radius = 0
+spawn_mobs = false
+spawn_monsters = false
+spawn_patrols = false
+spawn_phantoms = false
+spawn_wandering_traders = false
+spawn_wardens = false
+spawner_blocks_work = false
+# As on freestyle: vines had covered Mosslorn's streets.
+spread_vines = false
+advance_weather = false
+"propwash:drones_break_blocks" = false
+"propwash:crash_damage" = false
+"propwash:battery_scale" = 0
+"propwash:battery_sag" = false
+"propwash:crash_disarm" = false
+"propwash:drone_trails" = true
+"propwash:invulnerable_pilots" = true
+"mobdefense:drone_griefing" = false
+"mobdefense:payloads_hit_players" = false
+"mobdefense:real_ammo" = false
+
+# Set on every deploy. Creative, but the mod puts players who aren't staff in adventure in the lobby.
+[properties]
+gamemode = "creative"
+force-gamemode = "true"
+spawn-protection = "0"
+# The maps pack, as on every server (docs/maps.md#drift-arena-and-moto-arena).
+resource-pack = 'https\://fsn1.your-objectstorage.com/propwash-worlds/fpv/resourcepacks/propwash-maps-a72ac5fa.zip'
+resource-pack-sha1 = "a72ac5fae61ee34e7456742e9fc3e2aa895e0bac"
+require-resource-pack = "false"
+
+# Only written when the server is first created (as on dev).
+[new_world]
+motd = "Propwash Minigames"
+level-type = "minecraft\\:flat"
+generate-structures = "false"
+difficulty = "easy"
+
+# mods/tweaks registers /race (the course list) everywhere; here there are no courses, so /race goes to
+# the race server, as on the hub.
+[config."config/tweaks.properties"]
+"command.race" = "race"
+
+[config."config/EssentialCommands.properties"]
+use_permissions_api = "true"
+print_teleport_coordinates = "false"
+# Its /enderchest would merge with mods/tweaks' (/enderchest, /ec, /echest for propwash.enderchest).
+enable_enderchest = "false"
+enable_rtp = "false"
+
+# Propwash (config/propwash/server.json): no generated courses in new chunks.
+[propwash]
+worldCourses = false
+
+[config."config/vanish.hocon"]
+send-join-disconnect-message = "false"
+
+# Flan: as on freestyle. entityTagIgnore: the Sheep Joust sheep and the Hide and Seek mobs can be hit.
+[flan]
+deny = [
+    "break", "place", "open_container", "interact_block", "interact_sign", "anvil", "bed", "beacon",
+    "noteblock", "redstone",
+    "jukebox", "enderchest", "enchantment", "itemframe_rotate", "lectern_take", "endcrystal_place",
+    "target_block", "projectiles", "trample", "bucket", "ender_pearl", "chorus_fruit",
+    "animal_interact", "hurt_animal", "hurt_named", "armorstand", "break_non_living", "archeology",
+    "wind_charge", "hurt_player",
+]
+ignoredEntities = ["propwash:drone"]
+entityTagIgnore = ["graves.marker", "minigames.sheep", "minigames.hidden"]
+inspectionItem = "minecraft:wooden_hoe"
+
+# mods/kits: as on freestyle (the same storage, so kits are shared).
+[config."config/kits.properties"]
+cooldown = "20"
+"staff.cooldown" = "2"
+kits = "1"
+items = "3"
+"supporter.kits" = "3"
+"supporter.items" = "18"
+storage = "/home/mc/kits"
+
+# Simple Voice Chat: the server's port - 1000 on 127.0.0.1; players reach it through the proxy (docs/servers.md#voice-chat).
+[config."config/voicechat/voicechat-server.properties"]
+port = "24576"
+bind_address = "127.0.0.1"
+max_voice_distance = "150.0"
+
+[config."config/voicebody.properties"]
+enabled = "true"
+
+[config."config/worldedit/worldedit.properties"]
+default-max-changed-blocks = "1000000"
