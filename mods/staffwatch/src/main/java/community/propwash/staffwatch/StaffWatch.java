@@ -59,7 +59,9 @@ import org.slf4j.Logger;
  * </ul>
  * Other files in the folder are read too: mods/tweaks on plots writes plots-YYYY-MM.jsonl there, with
  * {"e":"admin_break" or "admin_place", ..., "block":..., "x":..., "y":..., "z":..., "plot":...} for every
- * block broken or placed (or bucket poured) in /plot admin mode. /staffwatch [player] [page] shows it
+ * block broken or placed (or bucket poured) in /plot admin mode, and creative-YYYY-MM.jsonl, with
+ * {"e":"creative_item", ..., "server":..., "item":..., "removed":..., "original":...} for every item a
+ * creative player (anyone, not only staff) brought in with modified data. /staffwatch [player] [page] shows it
  * all, newest first (propwash.staffwatch).
  */
 @Plugin(id = "staffwatch", name = "StaffWatch", version = "1.3.0",
@@ -245,11 +247,14 @@ public final class StaffWatch {
             case "admin_break", "admin_place" -> server + (text(o, "e").equals("admin_break") ? ": broke " : ": placed ")
                     + text(o, "block").replace("minecraft:", "") + " at "
                     + text(o, "x") + " " + text(o, "y") + " " + text(o, "z") + " (" + text(o, "plot") + ", plot admin)";
+            case "creative_item" -> server + ": modified creative item cleaned: " + text(o, "item").replace("minecraft:", "")
+                    + " (" + text(o, "removed") + ")";
             default -> text(o, "e");
         };
         NamedTextColor color = switch (text(o, "e")) {
             case "command" -> NamedTextColor.WHITE;
             case "admin_break", "admin_place" -> NamedTextColor.GOLD;
+            case "creative_item" -> NamedTextColor.RED;
             default -> NamedTextColor.GRAY;
         };
         return Component.text(time + " ", NamedTextColor.DARK_GRAY)

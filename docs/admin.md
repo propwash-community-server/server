@@ -139,10 +139,26 @@ projectiles, their boat items and every boat within 16 blocks of them, and lets 
 works on every server: `mods/crossserver` remembers it and sets the `propwash.exempt` tag on each
 server the player arrives on (over rcon), so a `/tag` set by hand doesn't last.
 
+Levers and buttons: `mods/tweaks` lets each player use one every 0.1 seconds (2 ticks), so click spam on
+a big redstone build can't pile up in one tick until the watchdog stops the server.
+
+Books: `mods/tweaks` keeps at most 16 KB of book text per item (books inside a shulker box count together;
+pages past it are cut, old books too) and lets no books into shulker boxes or bundles, so they can't
+be piled up into packets that kick everyone near them.
+
 A dropped item (Q, out of the inventory, from the creative menu) doesn't land on the ground, except
 for `propwash.exempt` players: on the hub, freestyle, race and plots our Fabric mod
 [`mods/tweaks`](../mods/tweaks/) (rebuilt like `mods/quiet`) puts it back into the inventory (what
 doesn't fit is deleted), on limbo the `nodrop` datapack deletes it.
+
+Items a creative player puts in their inventory (creative menu, saved hotbars, moving items around)
+are cleaned by `mods/tweaks` (CreativeItems), except for `/exempt` admins: attribute
+modifiers (scale, damage, speed), tool/weapon/food/equipment changes, entity and block entity data
+and loot tables go back to what the item normally has, enchantments are capped at their maximum
+level and custom potion effects are removed, also inside shulker boxes and bundles. Names, colours,
+patterns and other mods' data (drones) stay. The player sees it in the action bar, the server log
+has the item as it was ("Cleaned a creative item from"), and on servers with a `staffwatch-folder`
+(hub, plots) it's in the [staff watch](#staff-watch) for everyone, in red.
 `mods/tweaks` also makes vanishing and
 un-vanishing show at once: the Vanish mod left that to vanilla, which only re-checks who sees whom
 when someone moves into another 16-block section. That part hooks into Vanish by name; after
@@ -750,7 +766,9 @@ were on), their joins, server switches and leaves. Private messages keep who the
 they say: `msg Steve …`, `r …`, `mail send Steve …` (Carbon's whisper, reply and continue and their
 aliases, EssentialsX's, `/mail send`). On plots, [`mods/tweaks`](../mods/tweaks/) adds
 every block anyone breaks or places in `/plot admin` mode (and water, lava and the like poured from a
-bucket), with whose plot it was (or road). Only players in that mode cost anything: a line handed to a
+bucket), with whose plot it was (or road). On hub and plots it also adds every item anyone (not
+only staff) brought into creative with modified data, such as attribute modifiers (see the creative
+items paragraph above), at most 20 a minute per player. Only players in that mode cost anything: a line handed to a
 thread of its own, which writes it, so the server never waits for the disk.
 
 | Command | |
@@ -762,7 +780,8 @@ Only admins (`propwash.staffwatch`, from `*`). The records are one JSON object p
 `plugins/staffwatch/` on the velocity server, never rewritten, so they're backed up:
 `YYYY-MM.jsonl` from the proxy (`e`: `command`, `join`, `server`, `leave`) and
 `plots-YYYY-MM.jsonl` from plots (`e`: `admin_break` or `admin_place`, with `block` (for a bucket, the
-bucket's id), `x`, `y`, `z`, `plot`). Every
+bucket's id), `x`, `y`, `z`, `plot`), and `creative-YYYY-MM.jsonl` from hub and plots (`e`: `creative_item`, with
+`server`, `item`, `removed` (what was taken off) and `original` (the item as it came, as JSON)). Every
 line has `t` (ISO-8601 UTC), `uuid` and `name`.
 
 ## Backups
