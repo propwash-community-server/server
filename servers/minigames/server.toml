@@ -76,6 +76,8 @@ spawner_blocks_work = false
 # As on freestyle: vines had covered Mosslorn's streets.
 spread_vines = false
 advance_weather = false
+# No "has made the advancement" in chat.
+show_advancement_messages = false
 "propwash:drones_break_blocks" = false
 "propwash:crash_damage" = false
 "propwash:battery_scale" = 0
