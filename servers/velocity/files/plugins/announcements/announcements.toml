@@ -36,6 +36,11 @@ bossbar_color = "yellow"
 # means the first 70% of the time on average (7 and 3 would be the same). No weight = 1.
 # Text is MiniMessage with the palette.toml colors (<brand>, <muted>, <accent>, ...). Links:
 # <click:open_url:'https://...'>text</click> (in chat only; a boss bar can't be clicked).
+# The minigames server is new (December 2026): lower its weight or remove it once it's known.
+[[messages]]
+weight = 40
+text = "<muted>New: the <white>Minigames</white> server! Sheep Joust, Hide and Seek, Battle Royale and more, with your own drone. Take the Minigames portal in the hub (<white>/hub</white>), or type <white>/minigames</white> there.</muted>"
+
 [[messages]]
 weight = 25
 text = "<muted>Press <white>F7</white> to spectate other players flying their drones.</muted>"
