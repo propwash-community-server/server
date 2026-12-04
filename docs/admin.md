@@ -114,7 +114,7 @@ shows only it), in place of the supporter one. `lpv user <name> parent add mod`.
 
 ## Protection
 
-[Flan](https://modrinth.com/mod/flan) runs on freestyle and race: `[flan] deny` in its
+[Flan](https://modrinth.com/mod/flan) runs on freestyle, race and minigames: `[flan] deny` in its
 `server.toml` stops everyone from breaking, placing or using anything, in every world: the deploy
 writes the rules for the vanilla worlds and the server's maps, and [`mods/regen`](../mods/regen/)
 gives any other world (made with `/world create`, or added by hand) a copy of the overworld's rules.

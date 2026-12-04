@@ -11,6 +11,7 @@ permissions = [
     "essentials.help",
     "flan.claim.create false server=freestyle",
     "flan.claim.create false server=race",
+    "flan.claim.create false server=minigames",
     "essentialcommands.warp.tp server=freestyle",
     "essentialcommands.warp.tp server=race",
     "essentialcommands.warp.tp server=hub",
@@ -203,6 +204,7 @@ permissions = [
     "worldedit.* server=race",
     "flan.command.bypass.claim server=freestyle",
     "flan.command.bypass.claim server=race",
+    "flan.command.bypass.claim server=minigames",
     # Map spawns (<map>) and spots (<map>_<spot>) are warps.
     "essentialcommands.warp.set server=freestyle",
     "essentialcommands.warp.set server=race",
@@ -333,9 +335,10 @@ permissions = [
     "propwash.race.setstart",
     # /race ratings: the players' difficulty ratings of the race courses (mods/tweaks).
     "propwash.race.ratings",
-    # /flan bypass: build on freestyle and race maps (Flan's claims), as senior builders can.
+    # /flan bypass: build on freestyle, race and minigames maps (Flan's claims), as senior builders can.
     "flan.command.bypass.claim server=freestyle",
     "flan.command.bypass.claim server=race",
+    "flan.command.bypass.claim server=minigames",
     # /gamemode on the hub (Vanilla Permissions; their own, without the selector permissions).
     "minecraft.command.gamemode server=hub",
     # The mod part of /help (mods/staffhelp).
