@@ -1,6 +1,8 @@
 package community.propwash.tweaks.mixin;
 
 import community.propwash.tweaks.CreativeItems;
+import community.propwash.tweaks.StaffWatch;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
@@ -18,8 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Cleans what a creative player puts in their inventory (CreativeItems) before the server takes it,
- * except for players tagged propwash.exempt (admins: /exempt). After the switch
- * to the server thread, so it runs once.
+ * except for players tagged propwash.exempt (admins: /exempt), and puts what was cleaned in the staff
+ * watch (StaffWatch.creativeItem). After the switch to the server thread, so it runs once.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 abstract class CreativeSlotMixin {
@@ -36,9 +38,11 @@ abstract class CreativeSlotMixin {
             return;
         }
         ItemStack stack = packet.itemStack();
-        String before = stack.isEmpty() ? null : stack.toString() + stack.getComponentsPatch();
-        if (CreativeItems.clean(stack)) {
-            TWEAKS$LOG.info("Cleaned a creative item from {}: {}", player.getPlainTextName(), before);
+        ItemStack before = stack.copy();
+        List<String> removed = CreativeItems.clean(stack);
+        if (!removed.isEmpty()) {
+            TWEAKS$LOG.info("Cleaned a creative item from {}: {} {}", player.getPlainTextName(), before, removed);
+            StaffWatch.creativeItem(player, before, removed);
             player.sendOverlayMessage(Component.literal("Modified item data removed from ").withStyle(ChatFormatting.GRAY)
                     .append(stack.getHoverName().copy().withStyle(ChatFormatting.WHITE)));
         }

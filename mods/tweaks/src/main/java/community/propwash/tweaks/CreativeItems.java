@@ -1,12 +1,12 @@
 package community.propwash.tweaks;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.ContainerComponent;
@@ -38,34 +38,43 @@ public final class CreativeItems {
     private CreativeItems() {
     }
 
-    /** Cleans the stack in place; true if anything was changed. */
-    public static boolean clean(ItemStack stack) {
+    /** Cleans the stack in place; what was removed ("attribute_modifiers", "in shulker_box: enchantments"), empty if nothing. */
+    public static List<String> clean(ItemStack stack) {
+        List<String> removed = new ArrayList<>();
+        clean(stack, "", removed);
+        return removed;
+    }
+
+    private static void clean(ItemStack stack, String where, List<String> removed) {
         if (stack.isEmpty()) {
-            return false;
+            return;
         }
-        boolean changed = false;
         for (DataComponentType<?> type : RESET) {
             if (!Objects.equals(stack.get(type), stack.getPrototype().get(type))) {
                 stack.copyFrom(type, stack.getPrototype());
-                changed = true;
+                removed.add(where + name(type));
             }
         }
-        changed |= capEnchantments(stack, DataComponents.ENCHANTMENTS);
-        changed |= capEnchantments(stack, DataComponents.STORED_ENCHANTMENTS);
+        capEnchantments(stack, DataComponents.ENCHANTMENTS, where, removed);
+        capEnchantments(stack, DataComponents.STORED_ENCHANTMENTS, where, removed);
         PotionContents potion = stack.get(DataComponents.POTION_CONTENTS);
         if (potion != null && !potion.customEffects().isEmpty()) {
             stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion.potion(), potion.customColor(), List.of(), potion.customName()));
-            changed = true;
+            removed.add(where + "custom potion effects");
         }
-        changed |= cleanContents(stack, DataComponents.CONTAINER);
-        changed |= cleanContents(stack, DataComponents.BUNDLE_CONTENTS);
-        return changed;
+        String inside = where + "in " + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath() + ": ";
+        cleanContents(stack, DataComponents.CONTAINER, inside, removed);
+        cleanContents(stack, DataComponents.BUNDLE_CONTENTS, inside, removed);
     }
 
-    private static boolean capEnchantments(ItemStack stack, DataComponentType<ItemEnchantments> type) {
+    private static String name(DataComponentType<?> type) {
+        return BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type).getPath();
+    }
+
+    private static void capEnchantments(ItemStack stack, DataComponentType<ItemEnchantments> type, String where, List<String> removed) {
         ItemEnchantments enchantments = stack.get(type);
         if (enchantments == null) {
-            return false;
+            return;
         }
         ItemEnchantments.Mutable capped = new ItemEnchantments.Mutable(enchantments);
         boolean changed = false;
@@ -78,24 +87,19 @@ public final class CreativeItems {
         }
         if (changed) {
             stack.set(type, capped.toImmutable());
+            removed.add(where + name(type) + " above max level");
         }
-        return changed;
     }
 
-    private static <T extends ContainerComponent<T>> boolean cleanContents(ItemStack stack, DataComponentType<T> type) {
+    private static <T extends ContainerComponent<T>> void cleanContents(ItemStack stack, DataComponentType<T> type, String where, List<String> removed) {
         T contents = stack.get(type);
         if (contents == null) {
-            return false;
+            return;
         }
-        AtomicBoolean changed = new AtomicBoolean();
-        List<ItemStack> items = contents.itemCopies().peek(item -> {
-            if (clean(item)) {
-                changed.set(true);
-            }
-        }).toList();
-        if (changed.get()) {
+        int before = removed.size();
+        List<ItemStack> items = contents.itemCopies().peek(item -> clean(item, where, removed)).toList();
+        if (removed.size() > before) {
             stack.set(type, contents.copyWithContents(items.stream()));
         }
-        return changed.get();
     }
 }
