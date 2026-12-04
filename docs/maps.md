@@ -220,13 +220,44 @@ After Halloween, in this order:
 From December 2026 the hub spawn (`maps:spawn`, a snowy copy of the lobby built on dev) has the `snowfall`
 datapack (`servers/hub/files/world/datapacks/snowfall/`): snowflakes above each player within 160 blocks of a
 marker tagged `snowfall.center` (it came with the map, at the spawn), random gusts, and snow that builds up
-very slowly on a random column within 160 blocks of the marker, only while those chunks are loaded. It uses no
-weather or snowy biome (those would freeze water and rain in every hub world). Settings are scores on the
-`snowfall` objective, kept across restarts: `#on` (1/0, build-up), `#every` (ticks between build-up tries,
-140), `#max` (layers, 3), `#pevery` (ticks between flake bursts, 10), `#flakes` (1/0), `#gustchance` (per
-mille, 5); for example `/scoreboard players set #every snowfall 70`. After Christmas: `#on 0` stops the
-build-up (the snow stays), `#flakes 0` the flakes; remove the datapack from the repo and kill the marker to
-end it.
+very slowly on a random column within 160 blocks of the marker, only while those chunks are loaded.
+
+The sky is grey: the datapack sets rain on every start (`#overcast`; the hub has `advance_weather` off, so it
+stays), and the spawn's biomes are its own `snowfall:overcast` and `snowfall:overcast_snowy`: plains and snowy
+plains as they are (grass, leaves and water look the same; water only freezes in the snowy plains around the
+map, as before), but nothing falls in rain there. Weather is the same in every hub world, so it rains for real
+in `maps:creative` and `maps:mountains`. The biomes were painted once (2026-12, inside the 800-block border),
+after the restart that loaded them:
+
+```
+/function snowfall:overcast/start {dim:"maps:spawn",from:-400,to:400}
+```
+
+It takes about 3 minutes (`#fill snowfall` is 0 when done) and changes no blocks. Chunks generated later
+(outside what's there now) come as plain `minecraft:plains`: run it again over them.
+
+Settings are scores on the `snowfall` objective, kept across restarts: `#on` (1/0, build-up), `#every` (ticks
+between build-up tries, 140), `#max` (layers, 3), `#pevery` (ticks between flake bursts, 10), `#flakes` (1/0),
+`#gustchance` (per mille, 5), `#overcast` (1/0, rain on start); for example
+`/scoreboard players set #every snowfall 70`.
+
+After Christmas, in this order:
+
+1. `#on 0` stops the build-up (the snow stays), `#flakes 0` the flakes, `#overcast 0` and `/weather clear`
+   the grey sky.
+2. Paint the old biomes back while the datapack is still there: a chunk left on `snowfall:overcast*` breaks
+   once it's gone (as with the Halloween biome above). Standing in `maps:spawn`:
+   ```
+   /gamerule max_block_modifications 2000000
+   /forceload add -400 -400 399 399
+   /execute in maps:spawn run fillbiome -400 -64 -400 399 319 399 minecraft:plains replace snowfall:overcast
+   /execute in maps:spawn run fillbiome -400 -64 -400 399 319 399 minecraft:snowy_plains replace snowfall:overcast_snowy
+   /forceload remove -400 -400 399 399
+   /gamerule max_block_modifications 32768
+   ```
+   (or in 64-block squares if the whole square at once is too much for the hub's memory).
+3. Remove the datapack from the repo, deploy, delete `world/datapacks/snowfall` on the hub (deploys never
+   delete) and restart it; kill the marker.
 
 ## In game
 
