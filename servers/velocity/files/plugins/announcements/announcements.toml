@@ -39,7 +39,7 @@ bossbar_color = "yellow"
 # The minigames server is new (December 2026): lower its weight or remove it once it's known.
 [[messages]]
 weight = 40
-text = "<muted>New: the <white>Minigames</white> server! Sheep Joust, Hide and Seek, Battle Royale and more, with your own drone. Take the Minigames portal in the hub (<white>/hub</white>), or type <white>/minigames</white> there.</muted>"
+text = "<muted>New: the <white>Minigames</white> server! Sheep Joust, Hide and Seek, Endless Run and more soon, with your own drone! Take the Minigames portal in the hub (<white>/hub</white>), or use <white>/server minigames</white></muted>"
 
 [[messages]]
 weight = 25
