@@ -142,6 +142,10 @@ server the player arrives on (over rcon), so a `/tag` set by hand doesn't last.
 Levers and buttons: `mods/tweaks` lets each player use one every 0.1 seconds (2 ticks), so click spam on
 a big redstone build can't pile up in one tick until the watchdog stops the server.
 
+Books: `mods/tweaks` keeps at most 16 KB of book text per item (books inside a shulker box count together;
+pages past it are cut, old books too) and lets no books into shulker boxes or bundles, so they can't
+be piled up into packets that kick everyone near them.
+
 A dropped item (Q, out of the inventory, from the creative menu) doesn't land on the ground, except
 for `propwash.exempt` players: on the hub, freestyle, race and plots our Fabric mod
 [`mods/tweaks`](../mods/tweaks/) (rebuilt like `mods/quiet`) puts it back into the inventory (what
