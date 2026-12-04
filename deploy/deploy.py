@@ -186,6 +186,10 @@ DIAGNOSTIC_JVM_FLAGS = (
 
 
 def start_script(bundle, path, jar, ram, args="", jvm_flags=""):
+    # -Xlog writes into logs/ before the server would create it: without it Java exits at once (a new
+    # server never starts; hit prod twice: 2026-11-13, then minigames on 2026-12-04).
+    folder = os.path.dirname(path)
+    files.directory(name=f"{os.path.basename(folder)}: logs folder", path=f"{folder}/logs", **OWNER)
     jvm = f" {DIAGNOSTIC_JVM_FLAGS}" + (f" {jvm_flags}" if jvm_flags else "")
     script = (
         "#!/bin/sh\n"
