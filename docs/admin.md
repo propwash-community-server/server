@@ -360,7 +360,7 @@ chat (the server log still has joins, leaves and AFK):
 | hub | our [`mods/quiet`](../mods/quiet/) | `files/world/datapacks/quiet` |
 | limbo | EssentialsX `custom-join-message`, `custom-quit-message`, `broadcast-afk-message` | `files/world/datapacks/quiet` |
 | freestyle, race | our [`mods/quiet`](../mods/quiet/) | `files/world/datapacks/quiet` |
-| plots | our [`mods/quiet`](../mods/quiet/) | `[gamerules]` in its `server.toml` |
+| plots, minigames | our [`mods/quiet`](../mods/quiet/) | `[gamerules]` in its `server.toml` |
 
 The quiet mod's AFK part hooks into Essential Commands (`PlayerData.setAfk`). If an Essential
 Commands update changes that, the AFK messages come back (no crash): check after updating it.
@@ -813,6 +813,7 @@ delete them once looked at.
 | Hub speed | `servers/hub/files/world/datapacks/hubspeed`: everyone in the hub has Speed IV (no particles), given again if lost; the level is the `3` (amplifier) in its `tick.mcfunction` and `predicate/has_speed.json` |
 | Hub item frames | `servers/hub/files/world/datapacks/hubframes`: item frames that hold an item are made `Fixed` (the item can't be rotated or taken out; only creative players can break the frame). To edit them, `/tag @s add hubframes.edit` unlocks the frames within 8 blocks of you; `/tag @s remove hubframes.edit` when done |
 | Hub invincibility | `servers/hub/files/world/datapacks/hubsafe`: everyone in the hub has Resistance V (no particles), which blocks all damage except the void and `/kill`; given again if lost |
+| Minigames lobby invincibility | `servers/minigames/files/world/datapacks/lobbysafe`: the same, but only in `maps:lobby`; taken away in the games |
 | Hub portals | `portal.<name>` in the hub's `[config."config/tweaks.properties"]` (mods/tweaks): a box of blocks and the server it sends to; nether portal blocks inside it don't lead to the nether. Read on start |
 | Hub server commands | `command.<name> = <server>` in the same file: /<name> sends the player to that server (replaces tweaks' own /race there). Read on start |
 | Island maps | `below.<namespace>.<path> = <y>` in a server's `[config."config/tweaks.properties"]` (mods/tweaks), e.g. `below.worlds.gilbert_pro = -75`: players and drones (flying or not) that go below that Y on that map are put back at its race start (where `/race` lands you). Read on start |
