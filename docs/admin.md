@@ -820,6 +820,12 @@ Every server also logs its garbage collection to `logs/gc.log` (how full its mem
 and writes a heap dump to `/home/mc/diagnostics/` if memory actually runs out. Heap dumps are big:
 delete them once looked at.
 
+When the whole VPS runs out of memory instead, the kernel kills the biggest server (`journalctl -k |
+grep -i "killed process"`) and the stall can crash others with a watchdog error. The deploy keeps a
+4 GB swapfile for this; `free -m` shows how much of it is used. If swap stays well used, the servers
+no longer fit: lower a `ram` in `servers/<name>/server.toml` only if its `logs/gc.log` shows room
+after GC, otherwise move a server off or get a bigger VPS.
+
 ## On the VPS
 
 | Task | How |
