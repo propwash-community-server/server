@@ -751,6 +751,19 @@ if not LOCAL:
         commands=["ufw allow 22/tcp", "ufw allow 25565/tcp", "ufw allow 24454/udp", "ufw --force enable"],
     )
 
+    # The heaps plus Java's own memory fill prod's 16 GB (about 15 GB, heaps reach their limit at peaks):
+    # without swap the kernel killed freestyle and the stall crashed hub and race (December 2026). Swap
+    # takes the pages nobody uses; low swappiness keeps the heaps in RAM.
+    server.shell(
+        name="4 GB swapfile",
+        commands=[
+            "[ -f /swapfile ] || { fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile; }",
+            "swapon --show=NAME --noheadings | grep -qx /swapfile || swapon /swapfile",
+            "grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab",
+        ],
+    )
+    server.sysctl(name="Swap only under pressure", key="vm.swappiness", value=10, persist=True)
+
     # Additive for now: switch to delete_keys=True once every current key is in access/.
     keys = [p.read_text(encoding="utf-8").strip() for p in sorted(ROOT.glob("access/*.pub"))]
     if keys:
