@@ -242,7 +242,7 @@ public final class Pets implements ModInitializer {
     /** A named custom drone: lower case, digits, _; not a word /pet itself uses. */
     private static final java.util.regex.Pattern CUSTOM_NAME = java.util.regex.Pattern.compile("[a-z0-9_]{1,24}");
     private static final java.util.Set<String> RESERVED = java.util.Set.of(
-            "off", "code", "display", "orbit", "sound", "pick", "save", "remove", "list");
+            "off", "code", "display", "orbit", "sound", "trail", "pick", "save", "remove", "list");
     /** Each pet owner's last position and how many ticks they've stood still there. */
     private final Map<UUID, Vec3> lastPos = new HashMap<>();
     private final Map<UUID, Integer> stillTicks = new HashMap<>();
@@ -317,6 +317,9 @@ public final class Pets implements ModInitializer {
                         .then(Commands.literal("sound")
                                 .then(Commands.literal("on").executes(c -> setSound(c.getSource(), true)))
                                 .then(Commands.literal("off").executes(c -> setSound(c.getSource(), false))))
+                        .then(Commands.literal("trail")
+                                .then(Commands.literal("on").executes(c -> setTrail(c.getSource(), true)))
+                                .then(Commands.literal("off").executes(c -> setTrail(c.getSource(), false))))
                         .then(pick(true))
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests((c, b) -> {
@@ -686,6 +689,20 @@ public final class Pets implements ModInitializer {
     }
 
     /** /pet sound on|off: whether your pet makes sounds (for everyone near it); saved in LuckPerms meta. */
+    /** /pet trail on|off: the same as the Trails mod's /trail pet on|off (it draws the drone pet's trail). */
+    private int setTrail(CommandSourceStack source, boolean on) {
+        if (source.getPlayer() == null) {
+            return 0;
+        }
+        var dispatcher = source.getServer().getCommands().getDispatcher();
+        if (dispatcher.getRoot().getChild("trail") == null || dispatcher.getRoot().getChild("trail").getChild("pet") == null) {
+            source.sendFailure(Component.literal("Drone pet trails aren't on this server."));
+            return 0;
+        }
+        source.getServer().getCommands().performPrefixedCommand(source, "trail pet " + (on ? "on" : "off"));
+        return 1;
+    }
+
     private int setSound(CommandSourceStack source, boolean on) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
