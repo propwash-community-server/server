@@ -71,12 +71,14 @@ public final class Tweaks implements ModInitializer {
         RecordingBar.init();
         VoidReturn.init();
         DroneTp.init();
+        Resize.init();
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> stopWorldEditTimer());
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 {
                     dispatcher.register(Commands.literal("mydrone").executes(context -> myDrone(context.getSource())));
                     DroneTp.register(dispatcher);
                     KillDrone.register(dispatcher);
+                    Resize.register(dispatcher);
                     dispatcher.register(Commands.literal("debugstick").executes(context -> debugStick(context.getSource())));
                     dispatcher.register(Commands.literal("flyspeed").requires(source -> maxFlySpeed(source) > 0)
                             .executes(context -> flySpeed(context.getSource(), 1))
