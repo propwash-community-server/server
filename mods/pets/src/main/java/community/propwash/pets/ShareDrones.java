@@ -14,7 +14,7 @@ import net.minecraft.world.item.component.CustomModelData;
 /**
  * Drone pets from Propwash share codes (/pet code): PropwashApi.shareCodes().decode(code), then
  * builds().createDrone(data). By reflection, so pets runs without Propwash, or with a Propwash before
- * 0.6 (no share-code API: then no custom drones). Each player's code is a file, ~/pets/<uuid>.txt of the
+ * 0.6 (no share-code API: then no custom drones). Each player's code is a file, ~/pets/<uuid>.txt (named ones ~/pets/<uuid>/<name>.txt) of the
  * server's user (/home/mc/pets), so every server on the machine shares it: codes run to 4096
  * characters, too long for LuckPerms meta.
  */
@@ -68,9 +68,36 @@ final class ShareDrones {
         };
     }
 
-    /** The player's saved code, or null. */
-    static String load(UUID player) {
-        Path file = FOLDER.resolve(player + ".txt");
+    /** Where a drone's code lives: "custom" is ~/pets/<uuid>.txt, a named one ~/pets/<uuid>/<name>.txt. */
+    private static Path file(UUID player, String name) {
+        return "custom".equals(name) ? FOLDER.resolve(player + ".txt") : FOLDER.resolve(player.toString()).resolve(name + ".txt");
+    }
+
+    /** The player's saved codes by name: "custom" first, then the named ones in name order. */
+    static java.util.Map<String, String> loadAll(UUID player) {
+        java.util.Map<String, String> codes = new java.util.LinkedHashMap<>();
+        String main = read(file(player, "custom"));
+        if (main != null) {
+            codes.put("custom", main);
+        }
+        Path dir = FOLDER.resolve(player.toString());
+        if (Files.isDirectory(dir)) {
+            try (var files = Files.list(dir)) {
+                files.map(f -> f.getFileName().toString()).filter(n -> n.endsWith(".txt")).sorted().forEach(n -> {
+                    String name = n.substring(0, n.length() - 4);
+                    String code = read(dir.resolve(n));
+                    if (code != null && !"custom".equals(name)) {
+                        codes.put(name, code);
+                    }
+                });
+            } catch (IOException e) {
+                org.slf4j.LoggerFactory.getLogger("pets").warn("Listing {} failed", dir, e);
+            }
+        }
+        return codes;
+    }
+
+    private static String read(Path file) {
         try {
             return Files.exists(file) ? Files.readString(file, StandardCharsets.UTF_8).strip() : null;
         } catch (IOException e) {
@@ -79,11 +106,16 @@ final class ShareDrones {
         }
     }
 
-    static void save(UUID player, String code) throws IOException {
-        Files.createDirectories(FOLDER);
-        Path tmp = FOLDER.resolve(player + ".txt.tmp");
+    static void save(UUID player, String name, String code) throws IOException {
+        Path target = file(player, name);
+        Files.createDirectories(target.getParent());
+        Path tmp = target.resolveSibling(target.getFileName() + ".tmp");
         Files.writeString(tmp, code.strip() + "\n", StandardCharsets.UTF_8);
-        Files.move(tmp, FOLDER.resolve(player + ".txt"), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+        Files.move(tmp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
                 java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+    }
+
+    static void delete(UUID player, String name) throws IOException {
+        Files.deleteIfExists(file(player, name));
     }
 }

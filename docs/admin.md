@@ -557,6 +557,19 @@ code's drone your pet, `custom` in `/pet`. It needs Propwash 0.6 (on 0.5.2 it sa
 don't spin). Codes are too long for LuckPerms meta, so each is a file, `/home/mc/pets/<uuid>.txt`,
 shared by every server.
 
+With `propwash.pets.code` you can keep more, each under its own name: `/pet code save <name> <share code>`
+(lower case, digits and `_`, up to 24; not a preset's name), then `/pet <name>`; `/pet code remove <name>`
+deletes one (`custom` too). Named codes are files too, `/home/mc/pets/<uuid>/<name>.txt`.
+
+To give a player share-code drones for good, locked in (no supporter rank needed, and they can't
+change them): write the codes to `/home/mc/pets/<uuid>.txt` (shows as `custom`) and/or
+`/home/mc/pets/<uuid>/<name>.txt`, and give `propwash.pets.custom` (not `.code`, which would let them
+replace them). They're in `/pet` from their next join:
+
+```powershell
+ssh propwash "sudo -u mc mkdir -p /home/mc/pets && echo '<code>' | sudo -u mc tee /home/mc/pets/<uuid>.txt && mc-rcon hub 'lp user <uuid> permission set propwash.pets.custom true'"
+```
+
 `/pet display <name>` (`propwash.pets.display`, staff) while looking at a mannequin or armor stand
 (within 8 blocks) gives it that pet, to show pets off in the world; `/pet display off` takes it away.
 It's kept as the tag `propwash.pet.display.<name>` on the mannequin. Presets only, and drone pets on
