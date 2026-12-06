@@ -524,6 +524,16 @@ plots, our Fabric mod [`mods/signs`](../mods/signs/):
   commands. `/sign noclick` removes it; changing the text keeps it.
 - `/sign wax` and `/sign unwax`: whether players can edit it.
 
+## Sudo
+
+Admins (`propwash.sudo`, which only `*` gives) run a command as another player with
+`/sudo <player> <command>` on the hub, freestyle, race, plots and minigames, our Fabric mod
+[`mods/sudo`](../mods/sudo/): as if they had typed it, with their permissions, where they stand, and
+they see its output (tab completion shows what they could type). The player must be on the same
+server, and proxy commands (`/server`, `/msg` and others Velocity handles) don't work through it.
+Players with `propwash.sudo.exempt` (so admins) can't be targeted. Each use is in the server log, and
+other ops see it in grey.
+
 ## Pets
 
 `/pet` lists the pets a player may have and `/pet <name>` picks one (`/pet off` puts it away), on the
