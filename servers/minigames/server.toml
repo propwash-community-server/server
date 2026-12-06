@@ -36,6 +36,8 @@ mods = [
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/quiet-1.2.0-26.3.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/tweaks-1.32.0-26.3.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/signs-1.0.0-26.3.jar",
+    # /sudo <player> <command> for admins (mods/sudo).
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/sudo-1.0.0-26.3.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/seeplayers-1.0.0-26.3.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/kits-1.0.0-26.3.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/backpack-1.0.0-26.3.jar",
