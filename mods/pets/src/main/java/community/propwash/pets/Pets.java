@@ -67,6 +67,10 @@ import net.minecraft.world.scores.Team;
  *
  * <p>Custom drones (propwash.pets.code, admins for now): /pet code <share code> turns a Propwash share
  * code into your pet, "custom" in /pet afterwards; the code is kept in a shared folder (ShareDrones).
+ * With propwash.pets.code a player can also keep more, each under its own name: /pet code save <name> <code>,
+ * then /pet <name>; /pet code remove <name> deletes one ("custom" too).
+ * Locked custom drones (propwash.pets.custom, given by staff with the code files written for the player):
+ * the player's saved drones are their pets, no supporter rank needed, but without /pet code they can't change them.
  *
  * <p>Display pets (propwash.pets.display, staff): /pet display <name> while looking at a mannequin (or an
  * armor stand, any non-player living entity) gives it that pet, to show pets off; /pet display off takes
@@ -104,6 +108,8 @@ public final class Pets implements ModInitializer {
     /** The pet name of a player's own share-code drone, and who may make one. */
     private static final String CUSTOM = "custom";
     private static final String CODE_PERMISSION = "propwash.pets.code";
+    /** A locked custom drone: the player's saved code (written by staff) is their pet, but /pet code can't change it. */
+    private static final String LOCKED_PERMISSION = "propwash.pets.custom";
     /** On a mannequin (or any non-player living entity), followed by a pet name: it shows that pet. */
     private static final String DISPLAY_TAG = "propwash.pet.display.";
     private static final String DISPLAY_PERMISSION = "propwash.pets.display";
@@ -231,8 +237,12 @@ public final class Pets implements ModInitializer {
         return owner == null || owner.equals(viewer.getUUID());
     }
 
-    /** Each online player's share-code drone, if they have one (and it decodes here). */
-    private final Map<UUID, Kind> custom = new HashMap<>();
+    /** Each online player's share-code drones by name ("custom", then named ones), those that decode here. */
+    private final Map<UUID, Map<String, Kind>> custom = new HashMap<>();
+    /** A named custom drone: lower case, digits, _; not a word /pet itself uses. */
+    private static final java.util.regex.Pattern CUSTOM_NAME = java.util.regex.Pattern.compile("[a-z0-9_]{1,24}");
+    private static final java.util.Set<String> RESERVED = java.util.Set.of(
+            "off", "code", "display", "orbit", "sound", "pick", "save", "remove", "list");
     /** Each pet owner's last position and how many ticks they've stood still there. */
     private final Map<UUID, Vec3> lastPos = new HashMap<>();
     private final Map<UUID, Integer> stillTicks = new HashMap<>();
@@ -274,6 +284,22 @@ public final class Pets implements ModInitializer {
                         .then(Commands.literal("code")
                                 .requires(s -> s.getPlayer() != null && Perms.has(s.getPlayer(), CODE_PERMISSION))
                                 .executes(c -> choose(c.getSource(), CUSTOM))
+                                .then(Commands.literal("save")
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .then(Commands.argument("code", StringArgumentType.greedyString())
+                                                        .executes(c -> saveCode(c.getSource(),
+                                                                StringArgumentType.getString(c, "name").toLowerCase(),
+                                                                StringArgumentType.getString(c, "code"))))))
+                                .then(Commands.literal("remove")
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .suggests((c, b) -> {
+                                                    ServerPlayer player = c.getSource().getPlayer();
+                                                    if (player != null) {
+                                                        custom.getOrDefault(player.getUUID(), Map.of()).keySet().forEach(b::suggest);
+                                                    }
+                                                    return b.buildFuture();
+                                                })
+                                                .executes(c -> removeCode(c.getSource(), StringArgumentType.getString(c, "name").toLowerCase()))))
                                 .then(Commands.argument("code", StringArgumentType.greedyString())
                                         .executes(c -> setCode(c.getSource(), StringArgumentType.getString(c, "code")))))
                         .then(Commands.literal("display")
@@ -310,12 +336,15 @@ public final class Pets implements ModInitializer {
             if (name != null) {
                 chosen.put(handler.player.getUUID(), name);
             }
-            String code = ShareDrones.load(handler.player.getUUID());
-            if (code != null) {
+            Map<String, Kind> drones = new LinkedHashMap<>();
+            ShareDrones.loadAll(handler.player.getUUID()).forEach((droneName, code) -> {
                 ShareDrones.Result result = ShareDrones.decode(code);
                 if (result.drone() != null) {
-                    custom.put(handler.player.getUUID(), new Kind(null, result.drone()));
+                    drones.put(droneName, new Kind(null, result.drone()));
                 }
+            });
+            if (!drones.isEmpty()) {
+                custom.put(handler.player.getUUID(), drones);
             }
             if ("off".equals(Perms.meta(handler.player, ORBIT_META))) {
                 noOrbit.add(handler.player.getUUID());
@@ -410,17 +439,18 @@ public final class Pets implements ModInitializer {
 
     /** Owned and usable now: everything(), owned with propwash.pets.use (an active supporter rank), or an owned event drone. */
     private boolean usable(ServerPlayer player, String name) {
-        return permitted(player, name) && (CUSTOM.equals(name) || event(name) || everything(player) || Perms.has(player, USE_PERMISSION));
+        return permitted(player, name) && (isCustom(player.getUUID(), name) || event(name) || everything(player) || Perms.has(player, USE_PERMISSION));
     }
 
     /** Is this pet the player's (listed in /pet): ops (level 2, even with LuckPerms), propwash.pets.all (admins), .animals or .drones, or .<name> (bought on Ko-fi). */
     private boolean permitted(ServerPlayer player, String name) {
-        if (!CUSTOM.equals(name) && kinds.containsKey(name)
+        if (CUSTOM.equals(name) || isCustom(player.getUUID(), name)) {
+            return isCustom(player.getUUID(), name)
+                    && (Perms.has(player, CODE_PERMISSION) || Perms.has(player, LOCKED_PERMISSION));
+        }
+        if (kinds.containsKey(name)
                 && player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) {
             return true;
-        }
-        if (CUSTOM.equals(name)) {
-            return custom.containsKey(player.getUUID()) && Perms.has(player, CODE_PERMISSION);
         }
         Kind kind = kinds.get(name);
         if (kind == null) {
@@ -433,16 +463,24 @@ public final class Pets implements ModInitializer {
 
     /** The pets this player may have here, in /pet's order. */
     private List<String> available(ServerPlayer player) {
-        List<String> names = new ArrayList<>(kinds.keySet().stream().filter(name -> permitted(player, name)).toList());
-        if (permitted(player, CUSTOM)) {
-            names.addFirst(CUSTOM);
-        }
+        List<String> names = new ArrayList<>(custom.getOrDefault(player.getUUID(), Map.of()).keySet().stream()
+                .filter(name -> permitted(player, name)).toList());
+        kinds.keySet().stream().filter(name -> !names.contains(name) && permitted(player, name)).forEach(names::add);
         return names;
     }
 
-    /** What the pet name stands for, for this player ("custom": their share-code drone); null: nothing. */
+    /** Is this one of the player's share-code drones ("custom" or a named one)? */
+    private boolean isCustom(UUID player, String name) {
+        return name != null && custom.getOrDefault(player, Map.of()).containsKey(name);
+    }
+
+    /** What the pet name stands for, for this player (their share-code drones first); null: nothing. */
     private Kind kind(UUID player, String name) {
-        return CUSTOM.equals(name) ? custom.get(player) : name == null ? null : kinds.get(name);
+        if (name == null) {
+            return null;
+        }
+        Kind own = custom.getOrDefault(player, Map.of()).get(name);
+        return own != null || CUSTOM.equals(name) ? own : kinds.get(name);
     }
 
     private int list(CommandSourceStack source) {
@@ -511,8 +549,19 @@ public final class Pets implements ModInitializer {
 
     /** /pet code <share code>: the drone from a Propwash share code becomes the player's pet ("custom"). */
     private int setCode(CommandSourceStack source, String code) {
+        return saveCode(source, CUSTOM, code);
+    }
+
+    /** /pet code save <name> <share code>: keeps a share-code drone under that name (or "custom"), and picks it. */
+    private int saveCode(CommandSourceStack source, String name, String code) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
+            return 0;
+        }
+        if (!CUSTOM.equals(name) && (!CUSTOM_NAME.matcher(name).matches() || RESERVED.contains(name) || kinds.containsKey(name))) {
+            source.sendFailure(Component.literal(kinds.containsKey(name)
+                    ? "There's already a pet called " + name + "; pick another name."
+                    : "Names are up to 24 letters, digits and _, and not a /pet word (off, code, ...)."));
             return 0;
         }
         ShareDrones.Result result = ShareDrones.decode(code);
@@ -521,19 +570,53 @@ public final class Pets implements ModInitializer {
             return 0;
         }
         try {
-            ShareDrones.save(player.getUUID(), code);
+            ShareDrones.save(player.getUUID(), name, code);
         } catch (java.io.IOException e) {
             org.slf4j.LoggerFactory.getLogger("pets").warn("Saving {}'s share code failed", player.getScoreboardName(), e);
             source.sendFailure(Component.literal("Couldn't save that code: " + e.getMessage()));
             return 0;
         }
-        custom.put(player.getUUID(), new Kind(null, result.drone()));
-        remove(player.getUUID()); // a new look, if the custom drone was already out
+        Map<String, Kind> drones = custom.computeIfAbsent(player.getUUID(), id -> new LinkedHashMap<>());
+        if (CUSTOM.equals(name)) { // "custom" stays first in /pet
+            Map<String, Kind> rest = new LinkedHashMap<>(drones);
+            rest.remove(CUSTOM);
+            drones.clear();
+            drones.put(CUSTOM, new Kind(null, result.drone()));
+            drones.putAll(rest);
+        } else {
+            drones.put(name, new Kind(null, result.drone()));
+        }
+        remove(player.getUUID()); // a new look, if that drone was already out
         if (!result.unknownParts().isEmpty()) {
             source.sendSuccess(() -> Component.literal("Parts this server doesn't have were left out: "
                     + result.unknownParts()).withStyle(ChatFormatting.GRAY), false);
         }
-        return choose(source, CUSTOM);
+        return choose(source, name);
+    }
+
+    /** /pet code remove <name>: deletes one of the player's share-code drones ("custom" too). */
+    private int removeCode(CommandSourceStack source, String name) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            return 0;
+        }
+        if (!isCustom(player.getUUID(), name)) {
+            source.sendFailure(Component.literal("You have no custom drone called " + name + "."));
+            return 0;
+        }
+        try {
+            ShareDrones.delete(player.getUUID(), name);
+        } catch (java.io.IOException e) {
+            org.slf4j.LoggerFactory.getLogger("pets").warn("Deleting {}'s share code {} failed", player.getScoreboardName(), name, e);
+            source.sendFailure(Component.literal("Couldn't delete it: " + e.getMessage()));
+            return 0;
+        }
+        custom.get(player.getUUID()).remove(name);
+        if (name.equals(chosen.get(player.getUUID()))) {
+            choose(source, "off");
+        }
+        source.sendSuccess(() -> Component.literal("Deleted your custom drone " + name + ".").withStyle(ChatFormatting.GRAY), false);
+        return 1;
     }
 
     /** The display pet name tagged on this entity, or null. */
