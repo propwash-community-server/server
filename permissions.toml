@@ -144,6 +144,10 @@ permissions = [
     # Pets (mods/pets): using the pets they own, each bought on Ko-fi (the Discord bot sets
     # propwash.pets.<name> on the buyer). Without it /pet shows them grey. Every pet: admins ("*") and ops only.
     "propwash.pets.use",
+    # /small (0.25 size) and /big (3 times) for a minute, once every 5 minutes for both, on every server
+    # (mods/tweaks). Not propwash.small: LuckPerms would give propwash.small.bypass with it.
+    "propwash.small.use",
+    "propwash.big.use",
     # /fly and /flyspeed in /help, after "On every server" (mods/staffhelp, files/plugins/staffhelp/supporter.txt).
     "propwash.help.supporter",
     # Four plots instead of two (the highest fabricplots.limit.<n> wins: builders keep their 10).
@@ -263,6 +267,10 @@ permissions = [
     "propwash.help.helper",
     # /dronetp <player>: to a player's drone; /kill drone <player>: remove it (mods/tweaks).
     "propwash.dronetp.others",
+    # /small and /big with no cooldown or time limit (mods/tweaks); propwash.small.use / propwash.big.use
+    # (supporter) are the 1-minute ones with a 5-minute cooldown.
+    "propwash.small.bypass",
+    "propwash.big.bypass",
     "propwash.dronekill",
     # The new drone trails, staff only for now (mods/trails; the presets are in LuckPerms group trails-presets,
     # docs/admin.md#drone-trails). Usable with propwash.trails.use, which they have through supporter.
@@ -345,6 +353,10 @@ permissions = [
     "propwash.help.mod",
     # /dronetp <player>: to a player's drone; /kill drone <player>: remove it (mods/tweaks).
     "propwash.dronetp.others",
+    # /small and /big with no cooldown or time limit (mods/tweaks); propwash.small.use / propwash.big.use
+    # (supporter) are the 1-minute ones with a 5-minute cooldown.
+    "propwash.small.bypass",
+    "propwash.big.bypass",
     "propwash.dronekill",
     # The new drone trails, staff only for now (mods/trails; the presets are in LuckPerms group trails-presets,
     # docs/admin.md#drone-trails). Usable with propwash.trails.use, which they have through supporter.
@@ -427,6 +439,10 @@ permissions = [
     "propwash.plotedit.bypass server=plots",
     # /dronetp <player>: to a player's drone; /kill drone <player>: remove it (mods/tweaks).
     "propwash.dronetp.others",
+    # /small and /big with no cooldown or time limit (mods/tweaks); propwash.small.use / propwash.big.use
+    # (supporter) are the 1-minute ones with a 5-minute cooldown.
+    "propwash.small.bypass",
+    "propwash.big.bypass",
     "propwash.dronekill",
     # /sign: colours and click commands on signs (mods/signs).
     "propwash.sign",

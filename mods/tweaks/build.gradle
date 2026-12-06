@@ -28,6 +28,12 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     // DroneActivity (who pilots which drone); only used when Propwash is loaded.
     compileOnly files(propwashJar)
+    // /small and /big keep their cooldown in LuckPerms meta, so every server shares it.
+    compileOnly 'net.luckperms:api:5.4'
+}
+
+repositories {
+    mavenCentral()
 }
 
 tasks.withType(JavaCompile).configureEach {

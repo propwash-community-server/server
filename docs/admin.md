@@ -175,6 +175,16 @@ at most every 5 seconds. It takes no arguments, so nobody can aim it at someone 
 vanilla's `/kill`, which tweaks opens to `propwash.dronekill` for that subcommand only (plain `/kill` and
 `/kill <targets>` keep needing op or `minecraft.command.kill`).
 
+`/small` and `/big` (supporters, every server, also `mods/tweaks`) make the player 0.25 of their size or 3
+times it for a minute. One cooldown for both: a new minute starts at most 5 minutes after the last one
+started; during the minute the other command swaps size (same end) and the same command ends it early (the
+cooldown still counts). The minute is LuckPerms meta `propwash-resize` (`<small|big|none>:<start ms>`), so
+logging out, switching server or a restart doesn't reset it, and arriving with time left gives the size back.
+Permissions: `propwash.small.use`, `propwash.big.use` (supporter group); `propwash.small.bypass`,
+`propwash.big.bypass` (helper, mod, staff) take away the cooldown and the time limit, the command toggles.
+Not `propwash.small` for the plain one: LuckPerms' implicit wildcards would give the bypass with it. To clear
+someone's cooldown: `lp user <name> meta unset propwash-resize`, then they rejoin.
+
 Drones go with their owner (also `mods/tweaks`): when a player leaves freestyle, race or plots (logs off or
 switches server), their drones (`pw_owner_<name>`) are removed from every loaded map there, and a
 drone in a chunk that loads later is removed if its owner isn't on that server. Drones without an
