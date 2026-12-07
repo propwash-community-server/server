@@ -99,8 +99,8 @@ gamemode = "creative"
 force-gamemode = "true"
 spawn-protection = "0"
 # The maps pack, as on every server (docs/maps.md#drift-arena-and-moto-arena).
-resource-pack = 'https\://fsn1.your-objectstorage.com/propwash-worlds/fpv/resourcepacks/propwash-maps-a72ac5fa.zip'
-resource-pack-sha1 = "a72ac5fae61ee34e7456742e9fc3e2aa895e0bac"
+resource-pack = 'https\://fsn1.your-objectstorage.com/propwash-worlds/fpv/resourcepacks/propwash-maps-27c0a6ef.zip'
+resource-pack-sha1 = "27c0a6ef218502d82e93e2680d8bfd11556145d7"
 require-resource-pack = "false"
 
 # Only written when the server is first created (as on dev).
