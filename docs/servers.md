@@ -77,6 +77,11 @@ The lobby leaderboards are `text_display` entities in the world; the scores are 
 `world/minigames/leaderboard.json`. To reset them, stop the server and move that file aside (with the
 server running the mod would write its scores back).
 
+The endless runs score points since 0.3.0 (blocks flown, more the faster, plus coins drawn by the maps
+pack), on boards `mosslorn_run_score` and `laminar_run_score`. Their times of before (seconds, under
+`mosslorn_run` and `laminar_run`, still in the file) were converted once at the first start of 0.4.4: one
+minute = 1600 points on Mosslorn Run, 1400 on Laminar Run.
+
 ## Race courses
 
 `/race` lists the server's Propwash race courses (one a line, clickable), and `/race <course>` (its
