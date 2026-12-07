@@ -4,7 +4,7 @@ port = 25576
 ram = "2G"
 jar = "fabric-server.jar"
 url = "https://meta.fabricmc.net/v2/versions/loader/26.3/0.19.5/1.1.2/server/jar"
-# As freestyle, without worlds, the Discord bridge and Drift Arena's cars.
+# As freestyle, without worlds and Drift Arena's cars.
 # Its world (the lobby, Mosslorn, the Battle Royale map) was built on dev and put in place by hand before
 # the first deploy, like limbo's: minigames/minigames-world-20261203.tar.gz in the world store. No maps/
 # folder on purpose: the deploy would add /map, /rtp and their datapack; the maps' dimensions are in the
@@ -43,6 +43,8 @@ mods = [
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/backpack-1.0.0-26.3.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/pets/pets-1.11.0-26.3-20261206-1918.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/trails-1.4.0-pw2-26.3.jar",
+    # Server status and /link for the Discord bot; its key is BRIDGE_KEY_MINIGAMES (see docs/admin.md#discord-bot).
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/propwash-bridge-0.5.0-26.3.jar",
     "https://cdn.modrinth.com/data/UL4bJFDY/versions/KgeCcJWw/vanish-1.6.16%2B26.3.jar",
     "https://cdn.modrinth.com/data/jrDKjZP7/versions/uySsk7v8/InvView-1.4.22-26.3%2B.jar",
     "https://cdn.modrinth.com/data/kG3hVbBX/versions/Jl1SwQoK/TAB-Bridge%20v6.2.3%20-%20Fabric.jar",
