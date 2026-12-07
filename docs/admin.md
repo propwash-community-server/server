@@ -723,7 +723,7 @@ changes and restarts both units. To deploy another commit instead (to go back to
 The bot's channels, roles and bridge servers are in that repo's `src/config.js`.
 
 The bridge mod (`propwash-bridge`, built by the bot's author and uploaded to the world store under
-`mods/`) is on freestyle, race and plots; the hub has its link-only build (just `/link`, from the bot repo's
+`mods/`) is on freestyle, race, plots and minigames; the hub has its link-only build (just `/link`, from the bot repo's
 `hub-link` branch). Each server gets its key from `BRIDGE_KEY_<SERVER>` in
 `bot.env.sops` as `PROPWASH_BRIDGE_API_KEY`; a server added to the bot's config needs a key there too.
 
