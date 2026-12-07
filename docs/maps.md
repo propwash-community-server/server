@@ -138,7 +138,7 @@ Two maps by LardTom with animated vehicles for drones to chase, each run by its 
 
 The datapacks are in `files/world/datapacks/` of those servers. Their models and sounds are in one
 resource pack for both, in the world store (`fpv/resourcepacks/propwash-maps-<sha1>.zip`), as the
-hub's, freestyle's, race's and plots' `resource-pack`, offered on joining (not required). Without it the vehicles
+hub's, freestyle's, race's, plots' and minigames' `resource-pack`, offered on joining (not required). Without it the vehicles
 and furniture are invisible. Rotating and picking up Drift Arena furniture takes a stick named
 `Drift Tool` (Flan's inspection tool on freestyle and race is a wooden hoe, so they don't clash).
 
@@ -146,7 +146,7 @@ Never run `/function drift:build` or `/function arena:build` on a server: beside
 they move the world spawn and change game rules (`arena:build` also turns on a respawn teleport).
 
 To update: put the new datapack zip in place, upload the new resource pack under a new name and change
-the URL and SHA-1 in the four `server.toml` files (hub, freestyle, race, plots), deploy, then run `/function drift:reset` or
+the URL and SHA-1 in the five `server.toml` files (hub, freestyle, race, plots, minigames), deploy, then run `/function drift:reset` or
 `/function arena:reset` once on the map (it respawns the vehicles). A map itself only changes with
 `uv run upload` and `uv run apply freestyle <name>`.
 
@@ -184,6 +184,15 @@ The whole pack is built with
 In WorldEdit (hub, freestyle, race, plots) `drone_net`, `drone_net_worn`, `drone_net_torn`,
 `drone_net_flat`, `drone_net_flat_worn` and `drone_net_flat_torn` work as block names, with
 states, in patterns and masks ([`mods/blockaliases`](../mods/blockaliases/)), e.g. `//set drone_net`.
+
+### Run coins
+
+The minigames endless runs' coins are drawn by the maps pack (`propwash-maps-27c0a6ef.zip`, from
+2026-12-07) as a coloured coin with "+10", "+25", "+50", "+100" or "+300" on it: gold nuggets, gold
+ingots, emeralds, diamonds and nether stars with `custom_model_data` `coin_<N>`. Every other one of
+those items keeps its vanilla look, and players without the pack see the vanilla items. The coins are
+added to the pack by `pack/coins.py` in the minigames repo; the pack's sources are in the
+propwash-server-pack repo.
 
 ## Halloween
 
