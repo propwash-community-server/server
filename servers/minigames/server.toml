@@ -20,7 +20,7 @@ mods = [
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/mobdefense-fabric-26.3-1.0.0.jar",
     # The games: Sheep Joust, Hide and Seek, Battle Royale, Mosslorn Run and Laminar Run, with their parties,
     # lobby NPCs, drone stand and leaderboards (config/minigames.json). By Javi (github.com/Itsj5j6j7/minigames).
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/minigames-0.2.1-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/minigames-0.4.4-26.3.jar",
     # Drones break nothing here ("propwash:drones_break_blocks" below), but mods/regen also gives every world
     # without its own Flan rules the overworld's (the lobby, Battle Royale, the games' minigames:* worlds):
     # without it, players could build there.
