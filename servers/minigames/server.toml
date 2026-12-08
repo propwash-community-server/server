@@ -166,3 +166,12 @@ enabled = "true"
 
 [config."config/worldedit/worldedit.properties"]
 default-max-changed-blocks = "1000000"
+
+# The tab list's game after "minigames" ("[minigames: Mosslorn Run]"), by the dimension the player is in
+# (velocity's tab.yml.j2); the lobby shows none.
+[tab.names]
+sheep_joust = "Sheep Joust"
+mosslorn = "Hide and Seek"
+battle_royale = "Battle Royale"
+runner = "Mosslorn Run"
+runner_laminar = "Laminar Run"

@@ -72,17 +72,18 @@ placeholders:
 placeholder-refresh-intervals:
   default-refresh-interval: 500
 
-# TAB-Bridge on freestyle and race reports a map's dimension maps:<name> (or worlds:<name>) as the world
-# world_<name>, and the overworld as world. Other servers have no TAB-Bridge, so there %world% is still the
-# last one, and the map condition leaves it out. Race shows a track's /race name ("[race: Laminar I]"),
-# freestyle the world name; a world on both gets a race-<name> condition (deploy.py tab_world_names).
+# TAB-Bridge on freestyle, race and minigames reports a dimension <namespace>:<name> (maps:<name>, worlds:<name>,
+# minigames:<name>) as the world world_<name>, and the overworld as world. Other servers have no TAB-Bridge, so there
+# %world% is still the last one, and the map condition leaves it out. Race shows a track's /race name
+# ("[race: Laminar I]"), freestyle the world name, minigames its game ("[minigames: Mosslorn Run]"); a world named
+# differently on some servers gets a <server>-<world> condition per server (deploy.py tab_world_names).
 placeholder-output-replacements:
   "%world%":
-{%- for world, (on_race, elsewhere) in tab_worlds.items() %}
-{%- if on_race and elsewhere %}
-    "world_{{ world }}": "%condition:race-{{ world }}%"
+{%- for world, (default, there) in tab_worlds.items() %}
+{%- if there %}
+    "world_{{ world }}": "%condition:{{ there[0][0] }}-{{ world }}%"
 {%- else %}
-    "world_{{ world }}": ": {{ on_race or elsewhere }}"
+    "world_{{ world }}": ": {{ default }}"
 {%- endif %}
 {%- endfor %}
     else: ""
@@ -92,15 +93,18 @@ conditions:
     conditions:
       - "%server%=freestyle"
       - "%server%=race"
+      - "%server%=minigames"
     type: OR
     true: "%world%"
     false: ""
-{%- for world, (on_race, elsewhere) in tab_worlds.items() if on_race and elsewhere %}
-  race-{{ world }}:
+{%- for world, (default, there) in tab_worlds.items() %}
+{%- for server, name in there %}
+  {{ server }}-{{ world }}:
     conditions:
-      - "%server%=race"
-    true: ": {{ on_race }}"
-    false: ": {{ elsewhere }}"
+      - "%server%={{ server }}"
+    true: ": {{ name }}"
+    false: "{% if not loop.last %}%condition:{{ loop.nextitem[0] }}-{{ world }}%{% elif default %}: {{ default }}{% endif %}"
+{%- endfor %}
 {%- endfor %}
   # Only staff see vanished players in the tab list at all, so only they see this (mods/vanish).
   vanished:

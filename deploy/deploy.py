@@ -910,18 +910,24 @@ if bot_keys.get("TUNNEL_TOKEN") and not LOCAL:
     systemd.service(name="cloudflared: running", service="cloudflared", running=True, enabled=True, daemon_reload=True)
 
 def tab_world_names():
-    """The tab list's map after the server name, by the world TAB-Bridge reports (world_<name>):
-    {world: (on race, elsewhere)}. Race shows a track's /race name (its title; for worlds:* the
-    title.worlds.<id> line in race's tweaks.properties, else race's [tab] names), freestyle the world name."""
+    """The tab list's map after the server name, by the world TAB-Bridge reports (world_<name>, from a dimension
+    <namespace>:<name>): {world: (shown elsewhere, [(server, shown there), ...])}, a name None where there's none.
+    Race shows a track's /race name (its title; for worlds:* the title.worlds.<id> line in race's tweaks.properties),
+    freestyle the world name, and a server's [tab] names (in its server.toml) override both on that server."""
     race_tweaks = configs.get("race", {}).get("config", {}).get("config/tweaks.properties", {})
     race_names = {m["name"]: m.get("title", m["name"]) for m in maps.get("race", [])}
     race_names |= {k.removeprefix("title.worlds."): v for k, v in race_tweaks.items() if k.startswith("title.worlds.")}
-    race_names |= configs.get("race", {}).get("tab", {}).get("names", {})
+    per_server = {"race": race_names}
+    for server, config in configs.items():
+        per_server.setdefault(server, {}).update(config.get("tab", {}).get("names", {}))
     other = {m["name"] for server, server_maps in maps.items() if server != "race" for m in server_maps}
     names = {}
-    for world in sorted(set(race_names) | other):
-        names[world] = (race_names.get(world, world) if world in race_names else None,
-                        world if world in other else None)
+    for world in sorted(set(other).union(*per_server.values())):
+        default = world if world in other else None
+        there = [(server, n[world]) for server, n in sorted(per_server.items()) if n.get(world, default) != default]
+        if default is None and len(there) == 1:
+            default, there = there[0][1], []
+        names[world] = (default, there)
     return names
 
 
