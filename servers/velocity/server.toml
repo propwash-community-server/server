@@ -45,7 +45,11 @@ plugins = [
     # /tpa, /tpahere, /tpaccept, /tpdeny, staff /tp and /invsee across servers: our mods/crossserver,
     # built and uploaded by hand; see docs/admin.md#teleporting-and-invsee. Players a server refuses on
     # joining (no Fabric, other version, missing mods) go to limbo instead (docs/servers.md#limbo).
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/crossserver-1.10.2.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/crossserver-1.10.3.jar",
+    # Limbo's text displays (PicoLimbo shows no entities): our mods/limbodisplays, built and uploaded by
+    # hand, on PacketEvents (a packet library; its version at least packetevents_version in the mod).
+    "https://cdn.modrinth.com/data/HYKaKraK/versions/p0asH9aC/packetevents-velocity-2.14.0.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/limbodisplays-1.0.0.jar",
     # Simple Voice Chat's proxy: players' voice on one public UDP port, passed on to the server they're on.
     "https://cdn.modrinth.com/data/9eGKb6K1/versions/Ue35nhwF/voicechat-velocity-2.6.26.jar",
     # /shop on every server: a clickable link to the Ko-fi shop (pets and drone trails): our mods/shop,
@@ -81,7 +85,7 @@ starttimerBroadcast = '"<gray>Server restarting in <gold>%TIME%<gray>."'
 # mods/crossserver: the Paper servers (EssentialsX /invsee there; InvView on the Fabric ones), and the
 # boss bar players in /record mode see (MiniMessage), with the address to join.
 [config."plugins/crossserver/config.properties"]
-paper-servers = "limbo"
+paper-servers = ""
 recording-bar = "<white><bold>Propwash</bold></white> <propwash><bold>FPV</bold></propwash> <muted>mc.propwashfpv.com</muted>"
 
 # Simple Voice Chat's proxy: the one voice port players connect to (UDP, opened in deploy.py's firewall).

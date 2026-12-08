@@ -1,0 +1,85 @@
+# PicoLimbo's own config (server.toml in its folder), put in place as it is by the deploy.
+# All keys must be there: PicoLimbo refuses to start on a missing one (its default config lists them).
+# bind must use the port in server.toml. The forwarding secret comes from the environment (the deploy writes it).
+# Messages: MiniMessage, but only the standard colors, bold/italic/... and <newline>; no links (yet): the links
+# line comes from the proxy instead (chat_links in server.toml).
+# {chat_display} in welcome_message: the deploy puts the text of the [[display]] with chat = true there
+# (servers/limbo/server.toml), so the board and chat say the same.
+bind = "127.0.0.1:25573"
+welcome_message = "<bold><white>Welcome to </white><gold>Propwash FPV</gold><white>!</white></bold><newline>{chat_display}"
+action_bar = ""
+default_game_mode = "adventure"
+hardcore = false
+fetch_player_skins = false
+reduced_debug_info = false
+accept_transfers = false
+
+[connection]
+keep_alive_interval_seconds = 15
+allow_unsupported_versions = false
+
+[fly]
+allow_flight = false
+flying = false
+flying_speed = 0.05
+
+[forwarding]
+method = "MODERN"
+secret = "${FORWARDING_SECRET}"
+
+[floodgate]
+enabled = false
+
+[world]
+spawn_position = [95.5, 33.0, 96.5]
+spawn_rotation = [-134.5, 0.6]
+dimension = "overworld"
+time = "day"
+
+[world.experimental]
+view_distance = 7
+schematic_file = "spawn.schem"
+lock_time = true
+
+[world.boundaries]
+enabled = true
+min_y = 0
+teleport_message = ""
+
+[server_list]
+reply_to_status = true
+max_players = 20
+message_of_the_day = "Propwash Limbo"
+show_online_player_count = true
+server_icon = ""
+
+[compression]
+threshold = -1
+level = 6
+
+[tab_list]
+enabled = false
+header = ""
+footer = ""
+player_listed = true
+
+[boss_bar]
+enabled = false
+title = ""
+health = 1.0
+color = "pink"
+division = 0
+
+[title]
+enabled = false
+title = ""
+subtitle = ""
+fade_in = 10
+stay = 70
+fade_out = 20
+
+[commands]
+spawn = "spawn"
+fly = ""
+fly_speed = ""
+transfer = ""

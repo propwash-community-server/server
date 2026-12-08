@@ -121,20 +121,26 @@ runs `/clear`. Whoever may use `/gamemode` or `/clear` there may use them; nobod
 Players who can't join the Fabric servers (no Fabric, another game version, missing or wrong mods)
 go to `limbo` instead of being disconnected: when a server refuses a player while they join (also
 their first join into the network), [`mods/crossserver`](../mods/crossserver/) sends them to limbo and
-tells them why, just below limbo's welcome (`welcome` in `servers/limbo/server.toml`), which has
-the links to [propwashfpv.com](https://propwashfpv.com/) and [Discord](https://discord.propwashfpv.com).
+tells them why, just below limbo's welcome (`welcome_message` in `servers/limbo/picolimbo.toml`, which also
+holds the requirements board's text: the `[[display]]` with `chat = true`) and the clickable links to
+[propwashfpv.com](https://propwashfpv.com/) and [Discord](https://discord.propwashfpv.com) (`chat_links` in
+`servers/limbo/server.toml`, sent by the proxy since PicoLimbo can't send links).
 A player refused while already on limbo just gets the message.
 A server that doesn't answer (starting, restarting or down) hasn't refused anyone: players who are
 already on another server stay there and are told to try again in a moment; only a first join into
-the network still goes to limbo then. Limbo is Paper with [ViaVersion](https://modrinth.com/plugin/viaversion) and ViaBackwards,
-so other game versions get in, and EssentialsX; staff go there with `/server limbo`. Its world was
-built on dev and put in place by hand before the first deploy (the deploy never changes worlds), from
-`limbo/limbo-world-2026-11-01.tar.gz` in the world store; it also has the hub's `mountains`
-dimension, a datapack in the world itself.
-WorldEdit schematics for limbo are in `servers/limbo/files/plugins/WorldEdit/schematics/` (the
-deploy copies them; pasting is by hand): `limbo_net.schem`, a drone net built on dev, pasted with
-`//schem load limbo_net` and `//paste -o` (back where it was copied). Limbo offers no resource pack,
-so players there see its nets as oxidized copper bars.
+the network still goes to limbo then. Limbo is [PicoLimbo](https://github.com/Quozul/PicoLimbo), a small
+server written in Rust that lets every game version in, at about 80 MB of RAM (since 2026-12; before it was a
+Paper server with ViaVersion and EssentialsX, 1.3 GB). It runs as `limbo-pico.service` from `/home/mc/limbo-pico`,
+not as `mc@limbo`: it has no console, no rcon and saves nothing. Its settings are `servers/limbo/picolimbo.toml`,
+taken as they are; its world is a schematic (`schematic` in `servers/limbo/server.toml`, in the world store),
+the spawn area of the old limbo's mountains map, saved on dev with `//schem save <name> sponge.3`. PicoLimbo
+puts the schematic's lowest corner at 0 0 0, so `spawn_position` is in those coordinates. Players there don't
+see each other and can't build; the old Paper limbo (`/home/mc/servers/limbo`, `mc@limbo`, stopped and disabled)
+is kept for going back. Staff go there with `/server limbo`.
+Its text displays (welcome, links, the list of what we require) are `[[display]]` in `servers/limbo/server.toml`:
+PicoLimbo shows no entities, so [`mods/limbodisplays`](../mods/limbodisplays/) on the proxy sends them to each
+player who arrives there (on [PacketEvents](https://modrinth.com/plugin/packetevents)); clients older than 1.19.4
+see none. Changing them means a proxy restart (the deploy does it).
 
 ## Voice chat
 

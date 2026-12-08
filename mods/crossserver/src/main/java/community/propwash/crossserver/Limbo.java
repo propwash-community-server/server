@@ -14,6 +14,7 @@ import net.kyori.adventure.text.TranslationArgument;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -79,16 +80,18 @@ final class Limbo {
         // Fabric servers send the reason as a translation with a fallback text ("... %s ..."): the
         // client only fills in the arguments for keys it knows, and the log didn't at all, so players
         // saw "%s" where the version should be. Filled in here, once, for both.
-        Component reason = withFallbacks(event.getServerKickReason().orElse(Component.text("the server refused the connection")));
+        Component reason = withNeoForge(withFallbacks(event.getServerKickReason().orElse(Component.text("the server refused the connection"))));
         logger.info("{} can't join {}, to limbo: {}", player.getUsername(), from.getServerInfo().getName(),
-                net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(reason));
+                PlainTextComponentSerializer.plainText().serialize(reason));
         Component message = message(from.getServerInfo().getName(), reason);
         boolean onLimbo = player.getCurrentServer().map(s -> s.getServer().equals(limbo)).orElse(false);
         if (onLimbo) {
             event.setResult(KickedFromServerEvent.Notify.create(message));
         } else {
             pending.put(player.getUniqueId(), message);
-            event.setResult(KickedFromServerEvent.RedirectPlayer.create(limbo));
+            // Empty, not none: without a message Velocity sends its own "Unable to connect to <server>: <reason>"
+            // too, so players got the reason twice (ours comes on arrival).
+            event.setResult(KickedFromServerEvent.RedirectPlayer.create(limbo, Component.empty()));
         }
     }
 
@@ -145,6 +148,23 @@ final class Limbo {
     }
 
     private static final Pattern FORMAT = Pattern.compile("%(?:(\\d+)\\$)?s|%%");
+
+    // Fabric API's refusal of a client without Fabric. NeoForge players get in too (Propwash's NeoForge
+    // build), so the message says so. Its "Fabric API" variant (Fabric without the API) stays as it is.
+    // What follows it (the registry namespaces "that may be related", "contact the server's administrator")
+    // means nothing to a player without mods, so it's dropped.
+    private static final String NO_FABRIC = "This server requires Fabric Loader and Fabric API installed on your client!";
+
+    static Component withNeoForge(Component reason) {
+        if (!PlainTextComponentSerializer.plainText().serialize(reason).startsWith(NO_FABRIC)) {
+            return reason;
+        }
+        return Component.text("This server requires ")
+                .append(Component.text("Fabric Loader and Fabric API", NamedTextColor.GREEN))
+                .append(Component.text(" or "))
+                .append(Component.text("NeoForge", NamedTextColor.GREEN))
+                .append(Component.text(" installed on your client!"));
+    }
 
     private static Component unreachable(String server) {
         return Component.text("[Propwash] ", PROPWASH, TextDecoration.BOLD)

@@ -1,58 +1,61 @@
 # Limbo: where players go who can't join the Fabric servers (no Fabric, another game version, missing or
-# wrong mods); mods/crossserver sends them here with the reason. Paper with ViaVersion, so any version
-# gets in. Its world came from dev (docs/servers.md#limbo).
-type = "paper"
+# wrong mods); mods/crossserver sends them here with the reason (docs/servers.md#limbo).
+# PicoLimbo, a small server written in Rust that lets every game version in, at about 80 MB of RAM
+# (the Paper limbo before it took 1.3 GB). Its settings are picolimbo.toml next to this file.
+type = "picolimbo"
 port = 25573
-ram = "768M"
-jar = "paper-26.3-159.jar"
-url = "https://fill-data.papermc.io/v1/objects/2224a0b2b6b096ff4c429ad926e97977213e4f633e90cb3a49b5eeb82f94bab0/paper-26.3-159.jar"
-plugins = [
-    "https://cdn.modrinth.com/data/P1OZGk5p/versions/Fkfcr89K/ViaVersion-5.12.2.jar",
-    "https://cdn.modrinth.com/data/NpvuJQoq/versions/WFO37e8T/ViaBackwards-5.12.2.jar",
-    "https://cdn.modrinth.com/data/1u6JkXh5/versions/J1eeOh6C/worldedit-bukkit-7.4.6-beta-02.jar",
-    "https://cdn.modrinth.com/data/hXiIvTyT/versions/nY6VN1XH/EssentialsX-2.22.0.jar",
-    "https://cdn.modrinth.com/data/sYpvDxGJ/versions/lc5JHiNJ/EssentialsXSpawn-2.22.0.jar",
-    "https://cdn.modrinth.com/data/Vebnzrzj/versions/b0mk8uS6/LuckPerms-Bukkit-5.5.71.jar",
-    # Chat is handled on the proxy (Carbon); this lets it take over signed chat.
-    "https://cdn.modrinth.com/data/7IbzD4Zm/versions/oEqZsNvv/SignedVelocity-Paper-1.5.0.jar",
-]
+# To update: change the version and both checksums (sha256sum of the two .tar.gz files on the release).
+version = "v1.15.0+mc26.3"
+sha256 = { x86_64 = "091d7595738bf07f27299c50a3cc0ac7b1a44e510539141dcd9049e364f4015b", aarch64 = "891bde2112a153e943479068c5bf21570e59fc8084167332a1979d5aae79d8be" }
+# The world: the spawn area of the old Paper limbo's mountains map (spawn +-96 blocks, all heights),
+# saved on dev with WorldEdit (//schem save ... sponge.3). PicoLimbo puts its lowest corner at 0 0 0.
+schematic = "https://fsn1.your-objectstorage.com/propwash-worlds/limbo/picolimbo-spawn-20261206.schem"
 
-# /help, in MiniMessage with palette.toml tags (no links: EssentialsX shows plain text). 9 lines per page, network part included.
-help = """
-<brand><bold>Limbo</bold></brand>: to fly with us you need Minecraft 26.3 with Fabric and the Propwash mods.
-Everything you need: <white>propwashfpv.com</white>. Help on Discord: <white>discord.propwashfpv.com</white>
-"""
+# Sent in chat by the proxy (mods/limbodisplays) right after PicoLimbo's welcome, because PicoLimbo can't send
+# links. MiniMessage (palette.toml tags too).
+chat_links = """<gray>Everything you need: </gray><click:open_url:'https://propwashfpv.com/'><hover:show_text:'Open propwashfpv.com'><white><underlined>propwashfpv.com</underlined></white></hover></click><gray>, help on Discord: </gray><click:open_url:'https://discord.propwashfpv.com'><hover:show_text:'Join our Discord'><white><underlined>discord.propwashfpv.com</underlined></white></hover></click>"""
 
-# Shown in chat every time a player arrives on the server, in MiniMessage with palette.toml tags.
-welcome = """
-<bold><white>Welcome to </white><propwash>Propwash FPV</propwash><white>!</white></bold>
-<muted>To fly with us you need Minecraft 26.3 with Fabric and the Propwash mods. Everything you need: <click:open_url:'https://propwashfpv.com/'><hover:show_text:'propwashfpv.com'><white><underlined>propwashfpv.com</underlined></white></hover></click>, help on <click:open_url:'https://discord.propwashfpv.com'><hover:show_text:'discord.propwashfpv.com'><white><underlined>Discord</underlined></white></hover></click>.</muted>
-"""
+# Text displays (PicoLimbo can't show entities, so mods/limbodisplays on the proxy sends them to players
+# who arrive here; clients older than 1.19.4 see none). Positions in PicoLimbo's coordinates: the old Paper
+# limbo's + (217, 64, 23). text is MiniMessage (palette.toml tags too); a line break in it is one on screen.
+# Keys like the vanilla entity's: billboard fixed/vertical/horizontal/center, alignment center/left/right,
+# line_width, background (ARGB as a number; 1073741824 = vanilla's default gray), scale, shadow, see_through.
+[[display]]
+pos = [98.721, 37.6, 93.282]
+billboard = "center"
+line_width = 400
+scale = 1.5
+text = """<white>Welcome to
+<bold>Propwash</bold> <bold><gold>FPV</gold></bold> Community server!</white>"""
 
-# No advancements, so no advancement pop-ups (chat messages are off anyway: files/world/datapacks/quiet).
-disable_advancements = true
+[[display]]
+pos = [99.518, 33.0, 92.391]
+billboard = "center"
+line_width = 300
+text = """<white>Find the downloads at <aqua>propwashfpv.com</aqua>
+Join our Discord at <aqua>discord.propwashfpv.com</aqua></white>"""
 
-# Players go to the spawn every time they arrive: files/plugins/Essentials/spawn.yml, the spot on the
-# mountains map (copied from dev, where it was set with /setspawn; a /setspawn here is undone by a deploy).
-[config."plugins/Essentials/config.yml"]
-spawn-on-join = "true"
-delay-motd = "-1"
-notify-no-new-mail = "false"
-# Nested under newbies:, hence the indent. '' = no kit on first join (the default gives stone tools).
-"  kit" = "''"
-# No "joined the game" / "left the game" in chat ('' hides them; none would be vanilla's).
-custom-join-message = "''"
-custom-quit-message = "''"
-broadcast-afk-message = "false"
-allow-silent-join-quit = "true"
+[[display]]
+pos = [100.028, 34.0, 91.858]
+yaw = 45.0
+# Also in limbo's chat welcome ({chat_display} in picolimbo.toml). Update the versions on every Propwash update.
+chat = true
+billboard = "vertical"
+alignment = "left"
+line_width = 180
+text = """<white><red><bold>You are in limbo.</bold>
+You have most likely been sent to limbo because you have the wrong game version or mod version(s).
 
-# Only written when the server is first created.
-[new_world]
-motd = "Propwash Limbo"
-level-type = "minecraft\\:flat"
-generator-settings = '{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}'
-generate-structures = "false"
-difficulty = "peaceful"
-gamemode = "adventure"
-force-gamemode = "true"
-spawn-protection = "0"
+</red><bold>We require:</bold>
+• Minecraft <gold>26.3</gold>
+• One of these mod loaders:
+   - Fabric Loader <gray>+</gray>
+     Fabric API
+   - NeoForge
+• Propwash <gold>0.6.0</gold>
+• Just More Parts <gold>1.2.0</gold>
+• Camera Drones <gold>1.0.0</gold>
+• Mob Defense <gold>1.0.0</gold>
+
+<yellow><italic>Check chat to see what versions you currently have</italic></yellow>
+<gray>If you think this is incorrect, try <aqua>/hub</aqua> to leave limbo</gray></white>"""
