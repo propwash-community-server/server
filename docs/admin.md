@@ -149,7 +149,7 @@ be piled up into packets that kick everyone near them.
 A dropped item (Q, out of the inventory, from the creative menu) doesn't land on the ground, except
 for `propwash.exempt` players: on the hub, freestyle, race and plots our Fabric mod
 [`mods/tweaks`](../mods/tweaks/) (rebuilt like `mods/quiet`) puts it back into the inventory (what
-doesn't fit is deleted), on limbo the `nodrop` datapack deletes it.
+doesn't fit is deleted). Limbo (PicoLimbo) has no items at all.
 
 Items a creative player puts in their inventory (creative menu, saved hotbars, moving items around)
 are cleaned by `mods/tweaks` (CreativeItems), except for `/exempt` admins: attribute
@@ -384,15 +384,15 @@ chat (the server log still has joins, leaves and AFK):
 | Server | Join, leave and AFK | Advancements |
 |---|---|---|
 | hub | our [`mods/quiet`](../mods/quiet/) | `files/world/datapacks/quiet` |
-| limbo | EssentialsX `custom-join-message`, `custom-quit-message`, `broadcast-afk-message` | `files/world/datapacks/quiet` |
+| limbo | none: PicoLimbo sends no join, leave or AFK messages | none (no advancements) |
 | freestyle, race | our [`mods/quiet`](../mods/quiet/) | `files/world/datapacks/quiet` |
 | plots, minigames | our [`mods/quiet`](../mods/quiet/) | `[gamerules]` in its `server.toml` |
 
 The quiet mod's AFK part hooks into Essential Commands (`PlayerData.setAfk`). If an Essential
 Commands update changes that, the AFK messages come back (no crash): check after updating it.
 
-The game rule is `show_advancement_messages`. Paper keeps game rules per dimension, so limbo's
-datapack also sets it in `maps:mountains`, its spawn map (the hub's too, from when it was Paper). Players still see their own advancement
+The game rule is `show_advancement_messages`; the hub's datapack also sets it in `maps:mountains` (from when the hub was Paper,
+which keeps game rules per dimension). Players still see their own advancement
 pop-up; advancements stay on, since the freestyle and race datapacks use them.
 
 To change the quiet mod (JDK 25): edit [`mods/quiet`](../mods/quiet/), raise `mod_version` in its
@@ -438,7 +438,7 @@ own). `/tp` is a proxy command so that helpers' and mods' game clients offer it 
 sends commands its server lists for it). `/tp` with anything else (coordinates, a selector) goes on to
 the server as `/teleport`, which only staff have there.
 Each server keeps its own inventory of a player, so `/invsee` shows the one on the server they're
-on: EssentialsX `/invsee` on limbo, [InvView](https://modrinth.com/mod/invview) `/view inv` on
+on: [InvView](https://modrinth.com/mod/invview) `/view inv` on
 the hub, freestyle, race and plots (also `/view echest <player>` for the ender chest). InvView doesn't open inventories
 of players with `invview.protected`, which admins have through `*`. Vanished players can't be found
 by anyone who can't see them.
@@ -664,8 +664,8 @@ still go out on purpose: it takes intent, and staff may want to speak while vani
 when someone vanishes or shows themselves again.
 
 Going into `/v` posts your usual leave message ("<name> left") and coming out your usual join message,
-so nobody can tell (NetworkJoinMessages' own `/njoinspoof leave` and `join`, run for you). While
-vanished on limbo, a boss bar says so (the Fabric servers show the Vanish mod's own).
+so nobody can tell (NetworkJoinMessages' own `/njoinspoof leave` and `join`, run for you). On limbo
+(PicoLimbo) players don't see each other anyway; the Fabric servers show the Vanish mod's boss bar.
 `/vanish <anything>` (like `/vanish check`) goes to the server's own vanish command.
 
 `/v auto on` (or `/vanish auto on`): you always arrive on the network vanished, without a join
@@ -677,7 +677,6 @@ back), and kept in the proxy's `plugins/vanish/auto.properties`.
 |---|---|
 | [`mods/vanish`](../mods/vanish/) (proxy) | `/v`, `/vanish`; keeps who is vanished; TAB tab list (and `[V]` for staff), server list, blocks chat; tells Carbon and staff; fake leave/join messages; hub boss bar |
 | [Vanish](https://modrinth.com/mod/vanish) (hub, freestyle, race, plots) | hides you; switched on by `/v` and on arrival (LuckPerms meta `vanish_on_join`) |
-| EssentialsX `/vanish` (limbo) | hides you; switched on by `/v` and on arrival (`essentials.silentjoin.vanish`, `allow-silent-join-quit`) |
 | our Carbon build | leaves vanished players out of `/msg` and its suggestions |
 
 `/v` toggles on the proxy and is sent on to the server you're on as its own `/vanish on|off`.
@@ -875,5 +874,5 @@ after GC, otherwise move a server off or get a bigger VPS.
 | Hub portals | `portal.<name>` in the hub's `[config."config/tweaks.properties"]` (mods/tweaks): a box of blocks and the server it sends to; nether portal blocks inside it don't lead to the nether. Read on start |
 | Hub server commands | `command.<name> = <server>` in the same file: /<name> sends the player to that server (replaces tweaks' own /race there). Read on start |
 | Island maps | `below.<namespace>.<path> = <y>` in a server's `[config."config/tweaks.properties"]` (mods/tweaks), e.g. `below.worlds.gilbert_pro = -75`: players and drones (flying or not) that go below that Y on that map are put back at its race start (where `/race` lands you). Read on start |
-| Limbo spawn | [`/setspawn`](https://essentialsx.net) in game; players are sent there on join |
+| Limbo spawn | `[world] spawn_position` and `spawn_rotation` in `servers/limbo/picolimbo.toml` (schematic coordinates, see [Limbo](servers.md#limbo)) |
 | freestyle and race spawn | `/execute in maps:lobby run setworldspawn ~ ~ ~` in game; new players start there (see [Maps](maps.md#lobby)) |

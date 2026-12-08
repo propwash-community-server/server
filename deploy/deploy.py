@@ -75,6 +75,9 @@ def service_env(bundle, name, stop_cmd):
     # server shares one MariaDB database and knows its own name for server= contexts.
     env = (
         f"STOP_CMD={stop_cmd}\n"
+        # glibc keeps a malloc arena per busy thread (up to 8 per core), memory Java never gives back;
+        # two are enough for a server. Measured on dev 2026-12-06: about 130 MB less per idle server.
+        "MALLOC_ARENA_MAX=2\n"
         f"LUCKPERMS_SERVER={name}\n"
         "LUCKPERMS_STORAGE_METHOD=mariadb\n"
         "LUCKPERMS_DATA_ADDRESS=127.0.0.1\n"
@@ -938,9 +941,24 @@ config_edits(bundle, v, velocity)
 
 # mods/crossserver moves players with a console tp over rcon, so it gets each backend's rcon port and
 # the password (a file of its own, taken as it is). Read on every teleport, so no restart.
-bundle.put(f"{v}/plugins/crossserver/rcon.properties", "".join(f"{n}={c['port'] + 10000}\n" for n, c in backends.items()),
+# PicoLimbo has no rcon, so limbo isn't listed.
+bundle.put(f"{v}/plugins/crossserver/rcon.properties",
+           "".join(f"{n}={c['port'] + 10000}\n" for n, c in backends.items() if c["type"] != "picolimbo"),
            restart=False)
 bundle.put(f"{v}/plugins/crossserver/rcon.password", rcon_password, mode="600", restart=False)
+
+# mods/limbodisplays: the text displays of the PicoLimbo server ([[display]] in its server.toml) and its
+# clickable links line (chat_links): PicoLimbo can't show entities or send links, so the proxy does. Read on start.
+for limbo_name, limbo_cfg in backends.items():
+    if limbo_cfg["type"] == "picolimbo":
+        displays = [{"x": d["pos"][0], "y": d["pos"][1], "z": d["pos"][2], "yaw": d.get("yaw", 0.0),
+                     "pitch": d.get("pitch", 0.0), "text": palette_tags(d["text"].strip()),
+                     **{k: d[k] for k in ("billboard", "alignment", "line_width", "background", "scale",
+                                          "shadow", "see_through") if k in d}}
+                    for d in limbo_cfg.get("display", [])]
+        bundle.put(f"{v}/plugins/limbodisplays/displays.json",
+                   json.dumps({"server": limbo_name, "chat": palette_tags(limbo_cfg.get("chat_links", "").strip()),
+                               "displays": displays}, indent=2, ensure_ascii=False) + "\n")
 
 # LibertyBans writes sql.yml on first start (with its own embedded database); from the next
 # deploy it points at MariaDB. The auth-details keys are each unique in that file.
@@ -985,9 +1003,74 @@ service("velocity", changes)
 
 # --- Backends --------------------------------------------------------------
 
+PICOLIMBO_UNIT = """[Unit]
+Description=Minecraft {name} (PicoLimbo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={mc}
+Group={mc}
+WorkingDirectory={d}
+EnvironmentFile={d}/picolimbo.env
+ExecStart={d}/pico_limbo --config server.toml --log-path logs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+"""
+
+
+def picolimbo(name, cfg):
+    # A PicoLimbo server (servers/limbo): one binary and its config, no Java. Its own unit <name>-pico, not
+    # mc@<name>: mc@ units are Java servers with a console and rcon (mc-backup, mc-wait-empty, mc-rcon
+    # expect that). The Paper server it replaced (mc@<name>) is stopped and kept, folder and all.
+    d = f"/home/{MC}/{name}-pico"
+    conf = (ROOT / f"servers/{name}/picolimbo.toml").read_text(encoding="utf-8")
+    # The text of the display with chat = true goes into the chat welcome too ({chat_display}), its line
+    # breaks as <newline>; escaped for the TOML string it lands in (same escapes as JSON).
+    chat = [d for d in cfg.get("display", []) if d.get("chat")]
+    if "{chat_display}" in conf:
+        text = palette_tags(chat[0]["text"].strip()).replace("\n", "<newline>") if chat else ""
+        conf = conf.replace("{chat_display}", json.dumps(text, ensure_ascii=False)[1:-1])
+    if f'bind = "127.0.0.1:{cfg["port"]}"' not in conf:
+        raise SystemExit(f"servers/{name}/picolimbo.toml: bind must be 127.0.0.1:{cfg['port']} (port in server.toml)")
+    version, sums = cfg["version"], cfg["sha256"]
+    url = f"https://github.com/Quozul/PicoLimbo/releases/download/{version.replace('+', '%2B')}/pico_limbo_linux-$a-gnu.tar.gz"
+    files.directory(name=f"{name}: PicoLimbo folder", path=d, **OWNER)
+    files.directory(name=f"{name}: PicoLimbo logs", path=f"{d}/logs", **OWNER)
+    changes = [
+        # The binary for this machine, checked, only when the version changed (.version holds it).
+        server.shell(name=f"{name}: PicoLimbo {version}", commands=[
+            f'grep -qxF "{version}" {d}/.version 2>/dev/null || {{ '
+            'a=$(uname -m); case $a in x86_64|aarch64) ;; *) echo "no PicoLimbo build for $a"; exit 1;; esac; '
+            f'case $a in x86_64) sum={sums["x86_64"]};; aarch64) sum={sums["aarch64"]};; esac; '
+            f'curl -fsSL -o /tmp/pico_limbo.tar.gz "{url}" && echo "$sum  /tmp/pico_limbo.tar.gz" | sha256sum -c - '
+            f'&& tar xzf /tmp/pico_limbo.tar.gz -C {d} pico_limbo && rm /tmp/pico_limbo.tar.gz '
+            f'&& echo "{version}" > {d}/.version; }}',
+        ]),
+        files.download(name=f"{name}: PicoLimbo world", src=cfg["schematic"], dest=f"{d}/spawn.schem", **OWNER),
+        files.put(name=f"{name}: PicoLimbo config", src=StringIO(conf), dest=f"{d}/server.toml", **OWNER),
+        files.put(name=f"{name}: PicoLimbo secret", src=StringIO(f"FORWARDING_SECRET={secret}\n"),
+                  dest=f"{d}/picolimbo.env", mode="600", **OWNER),
+        files.put(name=f"{name}: PicoLimbo unit", src=StringIO(PICOLIMBO_UNIT.format(name=name, mc=MC, d=d)),
+                  dest=f"/etc/systemd/system/{name}-pico.service"),
+    ]
+    ownership(f"{name}-pico", d)
+    # The port is the old server's: stop it first. Its folder (world, config) stays, for going back.
+    systemd.service(name=f"{name}: old Java server off", service=f"mc@{name}", running=False, enabled=False)
+    systemd.service(name=f"{name}: restart if changed", service=f"{name}-pico", running=None, restarted=True,
+                    daemon_reload=True, _if=any_changed(*changes))
+    systemd.service(name=f"{name}: running", service=f"{name}-pico", running=True, enabled=True, daemon_reload=True)
+
+
 for name, cfg in backends.items():
     d = f"{SERVERS}/{name}"
     kind = cfg["type"]
+    if kind == "picolimbo":
+        picolimbo(name, cfg)
+        continue
     files.directory(name=f"{name}: folder", path=d, **OWNER)
 
     # Map rankings (a map's rank in its maps/<map>.toml): /race groups the courses by them (mods/tweaks).
