@@ -1,16 +1,25 @@
 #!/bin/bash
 # Wait until no server has had a player for <minutes> (default 3), then turn maintenance on:
-#   mc-wait-empty [--ignore-staff] [minutes]
-# --ignore-staff doesn't count helpers, mods, staff and admins (who stay on through maintenance).
+#   mc-wait-empty [--ignore-staff] [--ignore <player>]... [minutes]
+# --ignore-staff doesn't count helpers, mods, staff and admins (who stay on through maintenance);
+# --ignore <player> doesn't count that player (any case), with or without --ignore-staff.
 # deploy-prod-when-empty runs it before a deploy. A server that doesn't answer counts as empty.
 minutes=3
 ignore_staff=""
-for arg in "$@"; do
-    case "$arg" in
+ignore_players=""
+usage="usage: mc-wait-empty [--ignore-staff] [--ignore <player>]... [minutes]"
+while [ $# -gt 0 ]; do
+    case "$1" in
         --ignore-staff) ignore_staff=1 ;;
-        *[!0-9]*|"") echo "usage: mc-wait-empty [--ignore-staff] [minutes]"; exit 1 ;;
-        *) minutes=$arg ;;
+        --ignore)
+            [ -n "$2" ] || { echo "$usage"; exit 1; }
+            ignore_players="$ignore_players$(echo "$2" | tr 'A-Z' 'a-z')"$'
+'
+            shift ;;
+        *[!0-9]*|"") echo "$usage"; exit 1 ;;
+        *) minutes=$1 ;;
     esac
+    shift
 done
 need=$((minutes * 60))
 
@@ -40,6 +49,8 @@ while true; do
     if [ -n "$ignore_staff" ]; then
         staff=$(set -o pipefail; staff_names | tr 'A-Z' 'a-z') || { echo "Can't read the staff from LuckPerms."; exit 1; }
     fi
+    staff="$staff"$'
+'"$ignore_players"
     total=0
     busy=""
     ignored=""
@@ -52,7 +63,7 @@ while true; do
         while read -r name; do
             if [ -z "$count" ]; then count=$name; continue; fi
             named=$((named + 1))
-            if [ -n "$ignore_staff" ] && grep -qxF "$(echo "$name" | tr 'A-Z' 'a-z')" <<< "$staff"; then
+            if grep -qxF "$(echo "$name" | tr 'A-Z' 'a-z')" <<< "$staff"; then
                 ignored="$ignored $name"
             else
                 n=$((n + 1))
@@ -66,7 +77,7 @@ while true; do
     done
     now=$(date +%s)
     note=""
-    [ -n "$ignored" ] && note=", staff ignored:$ignored"
+    [ -n "$ignored" ] && note=", ignored:$ignored"
     if [ "$total" -gt 0 ]; then
         empty_since=""
         status="$(date +%H:%M) $total online ($busy )$note"
