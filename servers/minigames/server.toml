@@ -22,7 +22,7 @@ mods = [
     # lobby NPCs, drone stand and leaderboards (config/minigames.json). By Javi (github.com/Itsj5j6j7/minigames).
     # It also keeps players safe: no damage in the lobby (but /kill), no fall or void damage in a round, and a fall
     # into the void goes back to the lobby spawn (in the lobby) or the last spot stood on (in a round).
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/minigames-0.4.5-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/minigames-0.5.7-26.3.jar",
     # Drones break nothing here ("propwash:drones_break_blocks" below), but mods/regen also gives every world
     # without its own Flan rules the overworld's (the lobby, Battle Royale, the games' minigames:* worlds):
     # without it, players could build there.
@@ -82,6 +82,11 @@ spawner_blocks_work = false
 # As on freestyle: vines had covered Mosslorn's streets.
 spread_vines = false
 advance_weather = false
+# No explosions or spreading fire: Greenfield Freestyle Run copies Greenfield's terrain, TNT and lava included.
+# Mobs stay (Hide and Seek's and Sheep Joust's are the game's); mob_griefing only stops them breaking blocks.
+tnt_explodes = false
+fire_spread_radius_around_player = 0
+mob_griefing = false
 # No "has made the advancement" in chat.
 show_advancement_messages = false
 "propwash:drones_break_blocks" = false
@@ -101,8 +106,8 @@ gamemode = "creative"
 force-gamemode = "true"
 spawn-protection = "0"
 # The maps pack, as on every server (docs/maps.md#drift-arena-and-moto-arena).
-resource-pack = 'https\://fsn1.your-objectstorage.com/propwash-worlds/fpv/resourcepacks/propwash-maps-27c0a6ef.zip'
-resource-pack-sha1 = "27c0a6ef218502d82e93e2680d8bfd11556145d7"
+resource-pack = 'https\://fsn1.your-objectstorage.com/propwash-worlds/fpv/resourcepacks/propwash-maps-a7bba694.zip'
+resource-pack-sha1 = "a7bba6942189aa620a6be0d2fec83f246f488052"
 require-resource-pack = "false"
 
 # Only written when the server is first created (as on dev).

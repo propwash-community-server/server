@@ -187,9 +187,10 @@ states, in patterns and masks ([`mods/blockaliases`](../mods/blockaliases/)), e.
 
 ### Run coins
 
-The minigames endless runs' coins are drawn by the maps pack (`propwash-maps-27c0a6ef.zip`, from
-2026-12-07) as a coloured coin with "+10", "+25", "+50", "+100" or "+300" on it: gold nuggets, gold
-ingots, emeralds, diamonds and nether stars with `custom_model_data` `coin_<N>`. Every other one of
+The minigames endless runs' coins are drawn by the maps pack (`propwash-maps-a7bba694.zip`, from
+2026-12-08) as a coloured coin with "+10", "+25", "+50", "+100" or "+300" on it: gold nuggets, gold
+ingots, emeralds, diamonds and nether stars with `custom_model_data` `coin_<N>`; the +0.1x power-up is
+an experience bottle with `coin_boost`, drawn as a green "x" coin. Every other one of
 those items keeps its vanilla look, and players without the pack see the vanilla items. The coins are
 added to the pack by `pack/coins.py` in the minigames repo; the pack's sources are in the
 propwash-server-pack repo.
