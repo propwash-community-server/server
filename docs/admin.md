@@ -618,6 +618,10 @@ permissions below, storing presets in `trails-presets` instead of `default` (whi
 1.4.0-pw3 (December 2026) adds back the drone-pet trails 1.3.3 had (`/trail pet on|off`): there's no source
 of 1.2.0-dev.5 here, so `Trails.class` was decompiled, patched and recompiled against the jar (the diff is
 `mods/trails-pet-trails.patch`). A new trails build from upstream needs this again.
+1.4.0-pw4 (December 2026) only adds `"custom": {"propwash:client": "optional"}` to its `fabric.mod.json`.
+Propwash's join check counts every mod that depends on `propwash` as an add-on players must have, unless its
+environment is `server` or it carries that value; without it every player's add-on check and the disconnect
+screen said "Trails: Missing on your side". A new trails build from upstream needs this value too.
 Trails are presets made by admins in the studio (`/trail edit`, with the mod on the admin's client too),
 kept as meta on the LuckPerms group `trails-presets` (no members, not in permissions.toml, so the deploy
 leaves it alone): `propwash-trail-preset.<name>` (the code) and `propwash-trail-presets` (the order). Values over

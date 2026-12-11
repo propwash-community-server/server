@@ -44,7 +44,7 @@ mods = [
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/kits-1.0.0-26.3.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/backpack-1.0.0-26.3.jar",
     "https://fsn1.your-objectstorage.com/propwash-worlds/pets/pets-1.11.1-26.3-20261206-1935.jar",
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/trails-1.4.0-pw3-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/trails-1.4.0-pw4-26.3.jar",
     # Server status and /link for the Discord bot; its key is BRIDGE_KEY_MINIGAMES (see docs/admin.md#discord-bot).
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/propwash-bridge-0.5.0-26.3.jar",
     "https://cdn.modrinth.com/data/UL4bJFDY/versions/KgeCcJWw/vanish-1.6.16%2B26.3.jar",
