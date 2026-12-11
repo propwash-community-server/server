@@ -561,7 +561,7 @@ still, the pet circles you (`/pet orbit off` stops that); animals now and then m
 quietly (`/pet sound off` mutes your pet). The choices are LuckPerms meta (`propwash-pet`,
 `propwash-pet-orbit`, `propwash-pet-sound`), so they follow players to every server.
 A drone pet leaves its owner's drone trail behind it where the trails mod runs (`/trail pet off`
-stops that); the pets mod tags each drone pet `propwash.pet.drone.<owner uuid>` for it.
+stops that, and so does `/pet trail off`); the pets mod tags each drone pet `propwash.pet.drone.<owner uuid>` for it.
 
 `/pet code <share code>` (`propwash.pets.code`, which only `*` gives for now) makes a Propwash share
 code's drone your pet, `custom` in `/pet`. It needs Propwash 0.6 (on 0.5.2 it says so, and drone props
@@ -611,10 +611,17 @@ told yet. Staff can undo a pick only by hand (`lpv`: remove the `propwash.pets.<
 ## Drone trails
 
 `/trail` lists a player's drone trails and `/trail <name>` picks one (`/trail off`): particles behind
-their flying drone, and behind their drone pet (`/trail pet off`), sent as vanilla particles, so nothing
+their flying drone, and behind their drone pet (`/trail pet off` or `/pet trail off`), sent as vanilla particles, so nothing
 is needed on the client. Our trails mod (its own repo, jar in the world store), on the hub, freestyle, race, plots
 and minigames. Since December 2026 it's 1.4.0-pw2: the formula/nodes studio build (1.2.0-dev.5) with the per-preset
 permissions below, storing presets in `trails-presets` instead of `default` (which every deploy clears).
+1.4.0-pw3 (December 2026) adds back the drone-pet trails 1.3.3 had (`/trail pet on|off`): there's no source
+of 1.2.0-dev.5 here, so `Trails.class` was decompiled, patched and recompiled against the jar (the diff is
+`mods/trails-pet-trails.patch`). A new trails build from upstream needs this again.
+1.4.0-pw4 (December 2026) only adds `"custom": {"propwash:client": "optional"}` to its `fabric.mod.json`.
+Propwash's join check counts every mod that depends on `propwash` as an add-on players must have, unless its
+environment is `server` or it carries that value; without it every player's add-on check and the disconnect
+screen said "Trails: Missing on your side". A new trails build from upstream needs this value too.
 Trails are presets made by admins in the studio (`/trail edit`, with the mod on the admin's client too),
 kept as meta on the LuckPerms group `trails-presets` (no members, not in permissions.toml, so the deploy
 leaves it alone): `propwash-trail-preset.<name>` (the code) and `propwash-trail-presets` (the order). Values over
@@ -630,7 +637,7 @@ add presets in game (studio Paste and Save) rather than with a plain `lp ... met
 
 Owned trails are usable with `propwash.trails.use` (supporters); without it they show grey. The streak is
 LuckPerms meta `propwash-supporter-since`, set by the mod while `supporter` is a player's own parent.
-1.4.0-pw2 no longer sets a reached streak preset on the player: it's theirs only while the streak lasts (those
+1.4.0-pw2 and later no longer set a reached streak preset on the player: it's theirs only while the streak lasts (those
 given by 1.3.3 stay).
 Don't rename or delete a sold preset: buyers own it by name.
 

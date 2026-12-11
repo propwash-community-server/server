@@ -41,9 +41,9 @@ mods = [
     # /backpack (for now only admins); see plots.
     "https://fsn1.your-objectstorage.com/propwash-worlds/mods/backpack-1.0.0-26.3.jar",
     # /pet (Ko-fi pets, for supporters); see plots.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/pets/pets-1.11.0-26.3-20261206-1918.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/pets/pets-1.11.1-26.3-20261206-1935.jar",
     # /trail: particle trails behind drones (Ko-fi and supporter trails); see plots.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/trails-1.4.0-pw2-26.3.jar",
+    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/trails-1.4.0-pw4-26.3.jar",
     # /vanish, switched on by mods/vanish on the proxy (/v); see docs/admin.md#vanish.
     "https://cdn.modrinth.com/data/UL4bJFDY/versions/KgeCcJWw/vanish-1.6.16%2B26.3.jar",
     # /view inv|echest <player> for staff, items can be moved; /invsee on the proxy opens it here.

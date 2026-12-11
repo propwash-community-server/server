@@ -1,0 +1,152 @@
+--- a/Trails.java	2026-12-06 19:28:40.586278600 +0100
++++ b/Trails.java	2026-12-06 19:28:40.673255000 +0100
+@@ -60,7 +60,15 @@
+    private static final String OTHERS_META = "propwash-trail-others";
+    private static final String SAVED_META = "propwash-trail-saved.";
+    private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,16}");
+-   private static final Set<String> RESERVED = Set.of("off", "edit", "code", "others", "save", "delete", "preset", "studio");
++   private static final Set<String> RESERVED = Set.of("off", "edit", "code", "others", "pet", "save", "delete", "preset", "studio");
++   /** Ported from trails 1.3.3: LuckPerms meta "off" when the player wants no trail behind their drone pet (/trail pet off). */
++   private static final String PET_META = "propwash-trail-pet";
++   /** The Pets mod tags a drone pet with this plus its owner's UUID. */
++   private static final String PET_TAG = "propwash.pet.drone.";
++   /** How far from its owner a drone pet is looked for (it's at their shoulder, or catching up). */
++   private static final double PET_REACH = 10.0;
++   /** A pet flies at walking pace and circles slowly, so it draws from a lower speed than a real drone. */
++   private static final double PET_MIN_MOVE = 0.03;
+    private static final int MAX_SAVES = 50;
+    private static final String P = "propwash.trails.";
+    private static final String ALL = "propwash.trails.all";
+@@ -84,6 +92,9 @@
+    private final Map<UUID, Map<String, Recipe>> saved = new HashMap<>();
+    private final Set<UUID> noOthers = new HashSet<>();
+    private final Map<UUID, Trails.Path> paths = new HashMap<>();
++   /** The trail behind each player's drone pet (Pets mod), drawn like their drone's. */
++   private final Map<UUID, Trails.Path> petPaths = new HashMap<>();
++   private final Set<UUID> noPet = new HashSet<>();
+    private final Map<UUID, Trails.Preview> previews = new HashMap<>();
+    private MethodHandle isVanished;
+    private long ticks;
+@@ -343,6 +354,20 @@
+          this.previews.remove(id);
+       });
+       ServerTickEvents.END_SERVER_TICK.register(this::tick);
++      // Drone-pet trails (ported from trails 1.3.3): /trail pet on|off, merged into /trail.
++      CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
++            Commands.literal("trail").then(Commands.literal("pet")
++                  .then(Commands.literal("on").executes(c -> this.setPet(c.getSource(), true)))
++                  .then(Commands.literal("off").executes(c -> this.setPet(c.getSource(), false))))));
++      ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
++         if ("off".equals(Perms.meta(handler.player, PET_META))) {
++            this.noPet.add(handler.player.getUUID());
++         }
++      });
++      ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
++         this.petPaths.remove(handler.player.getUUID());
++         this.noPet.remove(handler.player.getUUID());
++      });
+       ServerLifecycleEvents.SERVER_STARTED.register((ServerStarted)server -> {
+          Particles.use(server.registryAccess());
+          Perms.listen();
+@@ -1157,6 +1182,92 @@
+       return 1;
+    }
+ 
++   private int setPet(CommandSourceStack source, boolean on) {
++      ServerPlayer player = source.getPlayer();
++      if (player == null) {
++         return 0;
++      }
++      if (on) {
++         this.noPet.remove(player.getUUID());
++      } else {
++         this.noPet.add(player.getUUID());
++      }
++      Perms.setMeta(player.getUUID(), PET_META, on ? null : "off");
++      ok(source, on ? "Your drone pet leaves your trail too. /trail pet off stops it." : "Your drone pet leaves no trail. /trail pet on brings it back.");
++      return 1;
++   }
++
++   /**
++    * One tick of the trail behind the player's drone pet: drawn when it moved at least PET_MIN_MOVE.
++    * A vanished owner's drone pet is only sent to them (Pets), so its trail is too.
++    */
++   private void tickPet(ServerPlayer player, UUID id, Trails.Active trail, Map<ServerLevel, List<Trails.Viewer>> viewers) {
++      boolean on = trail != null && trail.ok();
++      boolean onlyPilot = this.vanished(player);
++      Entity pet = on && !this.noPet.contains(id) ? pet(player) : null;
++      Trails.Path path = this.petPaths.get(id);
++      if (pet != null && pet.level() instanceof ServerLevel level) {
++         if (path == null) {
++            path = new Trails.Path();
++            this.petPaths.put(id, path);
++         }
++         if (path.level != level) {
++            path.level = level;
++            path.restart();
++            path.points.clear();
++         }
++         path.holds = trail.holds();
++         Vec3 now = pet.position();
++         Vec3 from = path.older;
++         Vec3 to = path.old;
++         path.older = path.old;
++         path.old = now;
++         if (from != null && to != null) {
++            double length = from.distanceTo(to);
++            if (!(length < PET_MIN_MOVE) && !(length > 12.0)) {
++               this.add(path, trail.recipe(), Shape.Drone.TYPICAL, from, to, length);
++            } else {
++               Arrays.fill(path.carry, 0.0);
++            }
++         }
++         this.sendPet(path, player, viewers, onlyPilot);
++      } else if (path != null) {
++         path.restart();
++         if (!on) {
++            path.points.clear();
++         }
++         this.sendPet(path, player, viewers, onlyPilot);
++         if (path.points.isEmpty()) {
++            this.petPaths.remove(id);
++         }
++      }
++   }
++
++   /** The player's drone pet (Pets mod), if it's out near them. */
++   private static Entity pet(ServerPlayer player) {
++      String tag = PET_TAG + player.getUUID();
++      List<Entity> found = player.level().getEntities((Entity)null, player.getBoundingBox().inflate(PET_REACH), e -> e.entityTags().contains(tag));
++      return found.isEmpty() ? null : found.getFirst();
++   }
++
++   /** send(), but onlyPilot: to the owner alone. */
++   private void sendPet(Trails.Path path, ServerPlayer pilot, Map<ServerLevel, List<Trails.Viewer>> viewers, boolean onlyPilot) {
++      this.expire(path);
++      if (!path.points.isEmpty()) {
++         List<Trails.Viewer> around = viewers.computeIfAbsent(path.level, Trails::viewers);
++         for (Trails.Point point : path.points) {
++            if (this.due(point)) {
++               Vec3 p = point.at();
++               for (Trails.Viewer viewer : around) {
++                  if (viewer.player == pilot || !onlyPilot && !this.noOthers.contains(viewer.player.getUUID()) && viewer.near(p)) {
++                     path.level.sendParticles(viewer.player, point.particle(), true, false, p.x, p.y, p.z, 1, point.spread(), point.spread(), point.spread(), point.speed());
++                  }
++               }
++            }
++         }
++      }
++   }
++
+    private static void ok(CommandSourceStack source, String text) {
+       source.sendSuccess(() -> Component.literal(text).withStyle(ChatFormatting.GRAY), false);
+    }
+@@ -1229,6 +1340,8 @@
+                this.paths.remove(id);
+             }
+          }
++
++         this.tickPet(player, id, trail, viewers);
+       }
+ 
+       this.tickPreviews(server);
