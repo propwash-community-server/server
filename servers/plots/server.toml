@@ -159,9 +159,9 @@ default-max-changed-blocks = "1000000"
 
 [config."config/fabricplots.properties"]
 plot-size = "120"
-spawn-x = "40"
-spawn-y = "75"
-spawn-z = "39"
+spawn-x = "-9"
+spawn-y = "68"
+spawn-z = "10"
 # The street sweeper rebuilds roads (removing anything built on them) except this far from spawn,
 # so staff (in /plot admin) can build on the spawn area's roads: 194 blocks each way from spawn,
 # which still covers the area 145 around the old spawn (-9 -9).
