@@ -49,7 +49,9 @@ import org.slf4j.LoggerFactory;
  * memory, even where nothing may change). Players with propwash.plotedit.bypass
  * (staff) aren't limited, anywhere; with propwash.plotedit.staff (mods) they get the staff.* limits
  * instead, still only where they may build. Which WorldEdit commands players get is LuckPerms
- * (permissions.toml).
+ * (permissions.toml). Without FabricPlots but with Flan, it applies to every world of the server: only
+ * where Flan lets them build, inside the world border. worlds= (dimension ids, comma-separated) narrows it
+ * to those worlds, e.g. worlds:random on freestyle; everywhere else nobody is limited (or helped) by it.
  */
 public final class PlotEdit implements ModInitializer {
     static final Logger LOGGER = LoggerFactory.getLogger("plotedit");
@@ -70,6 +72,17 @@ public final class PlotEdit implements ModInitializer {
             "copy", "cut", "count", "distr", "regen", "deform", "forest", "flora", "snowsmooth", "setbiome");
     private static volatile long configModified = -1;
 
+    // Where this applies: the plot world, or (a server with Flan instead of FabricPlots) every world of it.
+    private static volatile boolean everyWorld;
+    // config worlds=: only these dimensions (empty: as above).
+    private static volatile Set<String> onlyWorlds = Set.of();
+    static volatile boolean pauseAtLimit = true;
+    private static MethodHandle flanStorage;
+    private static MethodHandle flanContainer;
+    private static MethodHandle flanCanInteract;
+    private static Object flanPlace;
+    private static Object flanBreak;
+
     // FabricPlots' own build check and WorldEdit's Fabric adapter, by name: neither is a compile dependency.
     private static MethodHandle canBuild;
     private static Object adapter;
@@ -83,8 +96,13 @@ public final class PlotEdit implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             try {
                 MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-                canBuild = lookup.findStatic(Class.forName("com.fabricplots.protect.PlotProtection"), "canModifyEntity",
-                        MethodType.methodType(boolean.class, ServerPlayer.class, BlockPos.class));
+                if (FabricLoader.getInstance().isModLoaded("fabricplots")) {
+                    canBuild = lookup.findStatic(Class.forName("com.fabricplots.protect.PlotProtection"), "canModifyEntity",
+                            MethodType.methodType(boolean.class, ServerPlayer.class, BlockPos.class));
+                } else {
+                    everyWorld = true;
+                    findFlan(lookup);
+                }
                 Class<?> fabricAdapter = Class.forName("com.sk89q.worldedit.fabric.FabricAdapter");
                 adapter = fabricAdapter.getMethod("get").invoke(null);
                 toNativeWorld = lookup.findVirtual(fabricAdapter, "toNativeWorld",
@@ -100,6 +118,27 @@ public final class PlotEdit implements ModInitializer {
         });
         ServerTickEvents.START_SERVER_TICK.register(server -> Monitor.tickStart());
         ServerTickEvents.END_SERVER_TICK.register(Monitor::tickEnd);
+    }
+
+    private static void findFlan(MethodHandles.Lookup lookup) throws ReflectiveOperationException {
+        Class<?> storage = Class.forName("io.github.flemmli97.flan.claim.ClaimStorage");
+        Class<?> container = Class.forName("io.github.flemmli97.flan.api.data.IPermissionContainer");
+        Class<?> permissions = Class.forName("io.github.flemmli97.flan.api.permission.BuiltinPermission");
+        flanStorage = lookup.findStatic(storage, "get", MethodType.methodType(storage, ServerLevel.class));
+        flanContainer = lookup.findVirtual(storage, "getForPermissionCheck", MethodType.methodType(container, BlockPos.class));
+        flanPlace = permissions.getField("PLACE").get(null);
+        flanBreak = permissions.getField("BREAK").get(null);
+        flanCanInteract = lookup.findVirtual(container, "canInteract", MethodType.methodType(boolean.class,
+                ServerPlayer.class, flanPlace.getClass(), BlockPos.class, boolean.class));
+    }
+
+    private static boolean applies(ServerLevel level) {
+        String dimension = level.dimension().identifier().toString();
+        Set<String> only = onlyWorlds;
+        if (!only.isEmpty()) {
+            return only.contains(dimension);
+        }
+        return everyWorld || PLOTS.equals(dimension);
     }
 
     /** Staff, for the monitor's notices: those with the bypass (WorldEdit's permission check, so LuckPerms). */
@@ -126,7 +165,7 @@ public final class PlotEdit implements ModInitializer {
             return;
         }
         ServerLevel level = nativeWorld(event.getWorld());
-        if (level == null || !PLOTS.equals(level.dimension().identifier().toString())) {
+        if (level == null || !applies(level)) {
             return;
         }
         readConfig();
@@ -139,7 +178,7 @@ public final class PlotEdit implements ModInitializer {
         String name = command == null ? "" : command.replaceFirst("^/+", "").split(" ", 2)[0].toLowerCase().replaceFirst("^worldedit:", "");
         boolean free = name.equals("undo");
         boolean staff = actor.hasPermission(STAFF);
-        event.setExtent(new PlotExtent(event.getExtent(), player, actor, window, free,
+        event.setExtent(new PlotExtent(event.getExtent(), level, player, actor, window, free,
                 staff ? staffPerCommand : perCommand, staff ? staffPerWindow : perWindow));
     }
 
@@ -158,7 +197,7 @@ public final class PlotEdit implements ModInitializer {
         LocalSession session = WorldEdit.getInstance().getSessionManager().get(actor);
         com.sk89q.worldedit.world.World world = session.getSelectionWorld();
         ServerLevel level = world == null ? null : nativeWorld(world);
-        if (level == null || !PLOTS.equals(level.dimension().identifier().toString())) {
+        if (level == null || !applies(level)) {
             return;
         }
         readConfig();
@@ -171,7 +210,7 @@ public final class PlotEdit implements ModInitializer {
                 if (player != null) {
                     Monitor.limited(actor.getUniqueId(), actor.getName(), "selection of " + volume + " blocks", level.getServer());
                 }
-                actor.printError(TextComponent.of("Your selection is " + volume + " blocks; on plots, //" + command
+                actor.printError(TextComponent.of("Your selection is " + volume + " blocks; here, //" + command
                         + " works on selections up to " + maxSelection + ". Select less (//contract, //pos1, //pos2)."));
             }
         } catch (IncompleteRegionException e) {
@@ -190,7 +229,23 @@ public final class PlotEdit implements ModInitializer {
         }
     }
 
-    static boolean allowed(ServerPlayer player, BlockVector3 pos) {
+    static boolean allowed(ServerLevel level, ServerPlayer player, BlockVector3 pos) {
+        if (everyWorld) {
+            if (player == null || flanCanInteract == null) {
+                return false;
+            }
+            try {
+                BlockPos block = new BlockPos(pos.x(), pos.y(), pos.z());
+                if (!level.getWorldBorder().isWithinBounds(block)) {
+                    return false;
+                }
+                Object container = flanContainer.invoke(flanStorage.invoke(level), block);
+                return (boolean) flanCanInteract.invoke(container, player, flanPlace, block, false)
+                        && (boolean) flanCanInteract.invoke(container, player, flanBreak, block, false);
+            } catch (Throwable e) {
+                return false;
+            }
+        }
         if (player == null || canBuild == null) {
             return false;
         }
@@ -212,7 +267,8 @@ public final class PlotEdit implements ModInitializer {
                         + "staff.max-blocks-per-command=80000\nstaff.max-blocks-per-window=80000\n"
                         + "# Monitor (logs/plotedit.log): log ticks slower than lag-log-ms during WorldEdit, tell staff\n"
                         + "# above lag-alert-ms, and when a player hits a limit limit-alert-count times in 10 minutes.\n"
-                        + "lag-log-ms=250\nlag-alert-ms=1000\nlimit-alert-count=5\n");
+                        + "lag-log-ms=250\nlag-alert-ms=1000\nlimit-alert-count=5\n"
+                        + "# At the window limit: wait a whole window (true), or go on as its oldest changes age out (false).\npause-at-limit=true\n");
             }
             long modified = Files.getLastModifiedTime(CONFIG).toMillis();
             if (modified == configModified) {
@@ -231,9 +287,13 @@ public final class PlotEdit implements ModInitializer {
             Monitor.lagLogMs = Math.max(1, Long.parseLong(p.getProperty("lag-log-ms", "250").trim()));
             Monitor.lagAlertMs = Math.max(1, Long.parseLong(p.getProperty("lag-alert-ms", "1000").trim()));
             Monitor.limitAlertCount = Math.max(1, Integer.parseInt(p.getProperty("limit-alert-count", "5").trim()));
+            pauseAtLimit = Boolean.parseBoolean(p.getProperty("pause-at-limit", "true").trim());
+            onlyWorlds = java.util.Arrays.stream(p.getProperty("worlds", "").split(","))
+                    .map(String::trim).filter(w -> !w.isEmpty()).collect(java.util.stream.Collectors.toUnmodifiableSet());
             configModified = modified;
-            LOGGER.info("Limits: {} blocks per command, {} per {} s, selections up to {}; staff {}, {}",
-                    perCommand, perWindow, windowMs / 1000, maxSelection, staffPerCommand, staffPerWindow);
+            LOGGER.info("Limits: {} blocks per command, {} per {} s, selections up to {}; staff {}, {}; worlds: {}",
+                    perCommand, perWindow, windowMs / 1000, maxSelection, staffPerCommand, staffPerWindow,
+                    onlyWorlds.isEmpty() ? (everyWorld ? "all" : PLOTS) : onlyWorlds);
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Couldn't read {}; keeping the limits as they were", CONFIG, e);
         }
@@ -267,6 +327,19 @@ public final class PlotEdit implements ModInitializer {
             counts[slot]++;
         }
 
+        /** Seconds until the oldest of the window's changes no longer counts. */
+        synchronized long nextFree(long now) {
+            long second = now / 1000;
+            long span = Math.min(counts.length, (windowMs + 999) / 1000);
+            for (long age = span - 1; age >= 0; age--) {
+                int slot = (int) ((second - age) % counts.length);
+                if (seconds[slot] == second - age && counts[slot] > 0) {
+                    return span - age;
+                }
+            }
+            return 0;
+        }
+
         private long pausedUntil;
 
         synchronized boolean paused(long now) {
@@ -290,6 +363,7 @@ public final class PlotEdit implements ModInitializer {
      * blocks to players at the end of an edit, and an abort there left clients with stale blocks).
      */
     static final class PlotExtent extends AbstractDelegateExtent {
+        private final ServerLevel level;
         private final ServerPlayer player;
         private final Actor actor;
         private final Window window;
@@ -300,9 +374,10 @@ public final class PlotEdit implements ModInitializer {
         private int changed;
         private boolean stopped;
 
-        PlotExtent(Extent extent, ServerPlayer player, Actor actor, Window window, boolean free,
+        PlotExtent(Extent extent, ServerLevel level, ServerPlayer player, Actor actor, Window window, boolean free,
                    int commandLimit, int windowLimit) {
             super(extent);
+            this.level = level;
             this.player = player;
             this.actor = actor;
             this.window = window;
@@ -328,7 +403,7 @@ public final class PlotEdit implements ModInitializer {
             if (stopped) {
                 return false;
             }
-            if (!allowed(player, position)) {
+            if (!allowed(level, player, position)) {
                 Monitor.skipped(actor.getUniqueId(), actor.getName());
                 return false;
             }
@@ -339,20 +414,27 @@ public final class PlotEdit implements ModInitializer {
                 return false;
             }
             long now = System.currentTimeMillis();
-            if (!free && changed >= commandLimit) {
+            // Without the pause the window's message says it, also for one edit that uses the window up.
+            if (!free && changed >= commandLimit && (pauseAtLimit || commandLimit < windowLimit)) {
                 stop(commandLimit + " per command", "This edit reached the limit of " + commandLimit
                         + " blocks per command; the rest wasn't changed (//undo takes back what was).");
                 return false;
             }
             // Past the window's limit a player is paused for a whole window (no trickle of partial edits as
             // the oldest changes age out); //undo still works then.
-            if (!free && window.paused(now)) {
+            if (!free && pauseAtLimit && window.paused(now)) {
                 stop("paused", "You've reached the limit of " + windowLimit + " blocks per " + windowMs / 1000
                         + " seconds: you can use WorldEdit again in " + window.secondsLeft(now)
                         + " s. Nothing was changed (//undo still works).");
                 return false;
             }
             if (window.used(now) >= (free ? 2L * windowLimit : windowLimit)) {
+                if (!pauseAtLimit) {
+                    stop(windowLimit + " per " + windowMs / 1000 + " s", "You can change " + windowLimit + " blocks every "
+                            + windowMs / 1000 + " seconds with WorldEdit; the rest wasn't changed. More in "
+                            + window.nextFree(now) + " s (//undo still works).");
+                    return false;
+                }
                 if (!free) {
                     window.pause(now);
                 }
@@ -372,12 +454,13 @@ public final class PlotEdit implements ModInitializer {
 
         @Override
         public boolean setBiome(BlockVector3 position, BiomeType biome) {
-            return allowed(player, position) && super.setBiome(position, biome);
+            return allowed(level, player, position) && super.setBiome(position, biome);
         }
 
         @Override
         public Entity createEntity(Location location, BaseEntity entity) {
-            return allowed(player, location.toVector().toBlockPoint()) ? super.createEntity(location, entity) : null;
+            // Entities don't count as blocks, so a paste could bring any number: only on plots.
+            return !everyWorld && allowed(level, player, location.toVector().toBlockPoint()) ? super.createEntity(location, entity) : null;
         }
     }
 }
