@@ -18,7 +18,7 @@ plugins = [
     # Network-wide chat: global, local (per server) and staff channels, files/plugins/carbonchat/channels/.
     # Our build with carbon-vanish.patch, so /msg and its name suggestions leave out vanished players
     # (mods/vanish); see docs/admin.md#vanish.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/carbonchat-velocity-3.0.0-beta.39-vanish.1.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/carbonchat-velocity-3.0.0-beta.39-vanish.1.jar",
     # Lets the proxy handle signed chat; also needed on every backend.
     "https://cdn.modrinth.com/data/7IbzD4Zm/versions/OxMy0xf6/SignedVelocity-Proxy-1.5.0.jar",
     # Joining and leaving the network, told to everyone, and arriving from another server, told to that
@@ -29,32 +29,32 @@ plugins = [
     # /maintenance on|off: kicks everyone but staff (maintenance.bypass) and keeps them out until off.
     "https://cdn.modrinth.com/data/VCAqN1ln/versions/qRSrfs7M/Maintenance-Velocity-5.1.0.jar",
     # Network-wide /v: our mods/vanish, built and uploaded by hand; see docs/admin.md#vanish.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/vanish-1.3.0.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/vanish-1.3.0.jar",
     # The supporter, helper, mod and staff parts of /help (files/plugins/staffhelp/supporter.txt, helper.txt, mod.txt,
     # help.txt): our mods/staffhelp, built and uploaded by hand.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/staffhelp-1.3.0.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/staffhelp-1.3.0.jar",
     # Announcements every 15 minutes in chat on hub, freestyle, race, plots and minigames
     # (files/plugins/announcements/announcements.toml): our mods/announcements, built and uploaded by hand.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/announcements-1.3.0.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/announcements-1.3.0.jar",
     # Joins, server switches, leaves and players online, for graphs later (plugins/stats/*.jsonl, see
     # docs/admin.md#stats): our mods/stats, built and uploaded by hand.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/stats-1.0.1.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/stats-1.0.1.jar",
     # Staff commands, joins and leaves, and blocks broken in /plot admin mode (plugins/staffwatch/*.jsonl,
     # /staffwatch; see docs/admin.md#staff-watch): our mods/staffwatch, built and uploaded by hand.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/staffwatch-1.4.0.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/staffwatch-1.4.0.jar",
     # /tpa, /tpahere, /tpaccept, /tpdeny, staff /tp and /invsee across servers: our mods/crossserver,
     # built and uploaded by hand; see docs/admin.md#teleporting-and-invsee. Players a server refuses on
     # joining (no Fabric, other version, missing mods) go to limbo instead (docs/servers.md#limbo).
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/crossserver-1.10.3.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/crossserver-1.10.3.jar",
     # Limbo's text displays (PicoLimbo shows no entities): our mods/limbodisplays, built and uploaded by
     # hand, on PacketEvents (a packet library; its version at least packetevents_version in the mod).
     "https://cdn.modrinth.com/data/HYKaKraK/versions/p0asH9aC/packetevents-velocity-2.14.0.jar",
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/limbodisplays-1.0.0.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/limbodisplays-1.0.0.jar",
     # Simple Voice Chat's proxy: players' voice on one public UDP port, passed on to the server they're on.
     "https://cdn.modrinth.com/data/9eGKb6K1/versions/Ue35nhwF/voicechat-velocity-2.6.26.jar",
     # /shop on every server: a clickable link to the Ko-fi shop (pets and drone trails): our mods/shop,
     # built and uploaded by hand.
-    "https://fsn1.your-objectstorage.com/propwash-worlds/mods/shop-1.0.2.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/shop-1.0.2.jar",
 ]
 # MiniPlaceholders expansions, loaded from plugins/miniplaceholders/expansions/.
 expansions = [
