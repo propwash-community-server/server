@@ -1,8 +1,11 @@
-"""Copy the world store from one S3 bucket to another (the netcup move, December 2026).
+"""Copy one S3 bucket to another (the netcup move, December 2026).
 
-    uv run python tools/copy_store.py <old s3.env.sops> <new s3.env.sops> [--dry]
+    uv run python tools/copy_store.py <old .env.sops> <new .env.sops> [--dry]
 
-Each file is a sops-encrypted dotenv with S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY, S3_SECRET_KEY.
+Each file is a sops-encrypted dotenv: s3.env.sops (the world store: S3_ENDPOINT, S3_BUCKET,
+S3_ACCESS_KEY, S3_SECRET_KEY) or backup.env.sops (the restic repository: RESTIC_REPOSITORY
+s3:<endpoint>/<bucket>, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY). A restic repository copied
+file by file is the same repository, with the same password.
 Objects already in the new bucket with the same size are skipped, so it can be run again (for
 example right before the cutover) to pick up what was uploaded since. Nothing is ever deleted.
 """
@@ -17,7 +20,12 @@ import boto3
 def env(path):
     out = subprocess.run(["sops", "-d", "--input-type", "dotenv", "--output-type", "dotenv", path],
                          capture_output=True, text=True, check=True).stdout
-    return dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+    e = dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+    if "RESTIC_REPOSITORY" in e:
+        endpoint, bucket = e["RESTIC_REPOSITORY"].removeprefix("s3:").rsplit("/", 1)
+        e = {"S3_ENDPOINT": endpoint, "S3_BUCKET": bucket,
+             "S3_ACCESS_KEY": e["AWS_ACCESS_KEY_ID"], "S3_SECRET_KEY": e["AWS_SECRET_ACCESS_KEY"]}
+    return e
 
 
 def client(e):
