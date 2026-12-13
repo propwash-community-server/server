@@ -23,7 +23,7 @@ ssh <prod> mc-wait-empty 3 && uv run pyinfra deploy/inventory.py deploy/deploy.p
 ```
 
 `mc-wait-empty [--ignore-staff] [--ignore <player>]... [minutes]` waits until no server has had a player for that long
-(3 by default; with `--ignore-staff`, helpers, mods, staff and admins don't count, since they stay on through maintenance;
+(3 by default, no wait when nobody is on at the start; with `--ignore-staff`, helpers, mods, staff and admins don't count, since they stay on through maintenance;
 `--ignore <player>` leaves out that one player, staff or not), then turns
 maintenance on; `mc-maintenance on|off` types it into the velocity console. Both arrive with a deploy.
 

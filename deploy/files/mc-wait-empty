@@ -4,6 +4,8 @@
 # --ignore-staff doesn't count helpers, mods, staff and admins (who stay on through maintenance);
 # --ignore <player> doesn't count that player (any case), with or without --ignore-staff.
 # deploy-prod-when-empty runs it before a deploy. A server that doesn't answer counts as empty.
+# When nobody is on at the first check, maintenance goes on right away: the wait is only for
+# players who just left (they might come back).
 minutes=3
 ignore_staff=""
 ignore_players=""
@@ -44,6 +46,7 @@ players() {
 
 empty_since=""
 last=""
+first=1
 while true; do
     staff=""
     if [ -n "$ignore_staff" ]; then
@@ -82,6 +85,10 @@ while true; do
         empty_since=""
         status="$(date +%H:%M) $total online ($busy )$note"
     else
+        if [ -n "$first" ]; then
+            echo "$(date +%H:%M) nobody on$note, turning maintenance on"
+            exec mc-maintenance on
+        fi
         [ -z "$empty_since" ] && empty_since=$now
         if [ $((now - empty_since)) -ge "$need" ]; then
             echo "$(date +%H:%M) empty for $minutes min$note, turning maintenance on"
@@ -89,6 +96,7 @@ while true; do
         fi
         status="$(date +%H:%M) empty$note, waiting for $minutes min"
     fi
+    first=""
     # Only print when something changes (the time aside).
     if [ "${status#* }" != "$last" ]; then
         echo "$status"
