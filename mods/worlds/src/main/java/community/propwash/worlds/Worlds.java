@@ -62,6 +62,7 @@ import xyz.nucleoid.fantasy.RuntimeLevelConfig;
  * EssentialCommands warp of the same name, else on /spawn if that's in the map, else at 0 0.
  * A world gets a dimension type of its own (say a lower min_y) from a datapack file
  * data/worlds/dimension_type/<name>.json; restart to apply.
+ * With random.enabled, worlds:random is a world of its own that starts over every few hours (RandomWorld).
  */
 public final class Worlds implements ModInitializer {
     static final Logger LOGGER = LoggerFactory.getLogger("worlds");
@@ -90,8 +91,13 @@ public final class Worlds implements ModInitializer {
     @Override
     public void onInitialize() {
         readConfig();
-        ServerLifecycleEvents.SERVER_STARTED.register(Worlds::openAll);
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            openAll(server);
+            RandomWorld.start(server);
+        });
+        RandomWorld.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
+            RandomWorld.commands(dispatcher);
             SuggestionProvider<CommandSourceStack> names = (ctx, builder) ->
                     SharedSuggestionProvider.suggest(allNames(ctx.getSource().getServer()), builder);
             dispatcher.register(Commands.literal("world")
@@ -106,7 +112,7 @@ public final class Worlds implements ModInitializer {
         });
     }
 
-    private static boolean allowed(CommandSourceStack source, String permission) {
+    static boolean allowed(CommandSourceStack source, String permission) {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
             return true;
@@ -155,6 +161,10 @@ public final class Worlds implements ModInitializer {
         try (Stream<Path> worlds = Files.list(dir)) {
             for (Path p : worlds.filter(Files::isDirectory).toList()) {
                 String name = p.getFileName().toString();
+                // worlds:random is RandomWorld's, with a generator of its own.
+                if (RandomWorld.enabled && name.equals(RandomWorld.NAME)) {
+                    continue;
+                }
                 if (NAME.matcher(name).matches() && open(server, name) == null) {
                     LOGGER.warn("Couldn't open world {}: no template {}", name, template.identifier());
                 }
@@ -213,7 +223,7 @@ public final class Worlds implements ModInitializer {
         }
         ResourceKey<Level> key = key(NAMESPACE + ":" + name);
         Path to = folder(server, key);
-        if (server.getLevel(key) != null || Files.exists(to)) {
+        if (server.getLevel(key) != null || Files.exists(to) || name.equals(RandomWorld.NAME)) {
             source.sendFailure(Component.literal("There's a world " + name + " already: /world tp " + name));
             return 0;
         }
@@ -349,6 +359,7 @@ public final class Worlds implements ModInitializer {
                 p.load(in);
             }
             template = key(p.getProperty("template", "maps:superflat_default").trim());
+            RandomWorld.readConfig(p);
             LOGGER.info("New worlds are copies of {}", template.identifier());
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Couldn't read {}; new worlds are copies of {}", CONFIG, template.identifier(), e);

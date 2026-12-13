@@ -479,7 +479,7 @@ def map_tick_function(server_maps):
     return "\n".join(lines) + "\n"
 
 
-def map_command(server_maps):
+def map_command(server_maps, random_world=None):
     # Melius Commands: /map lists the maps, /map <name> goes to the map's spawn, the warp <name>
     # (set in game by builders). Dropping the map's tag shows its title again (map_tick_function),
     # also when the player is on the map already. Runs as the player with op level 2, silent so
@@ -502,11 +502,20 @@ def map_command(server_maps):
                 listing += [{"text": "\n     "}, *json.loads(to_json(credit_markup(line)))[1:]]
         elif m.get("author"):
             listing.append({"text": " by " + m["author"], "color": "gray"})
+    random_literal = []
+    if random_world:
+        # Last: the random world (mods/worlds, /random), not a map of the world store.
+        listing += [{"text": "\n » ", "color": "dark_gray"},
+                    {"text": "Random", "color": "white",
+                     "click_event": {"action": "run_command", "command": "/map random"},
+                     "hover_event": {"action": "show_text", "value": "/map random"}},
+                    {"text": f"\n     a new amplified world every {random_world} hours, build outside its spawn", "color": "gray"}]
+        random_literal = [{"id": "random", "executes": [run("random")]}]
     return json.dumps({
         "id": "map",
         "executes": [run(f"tellraw @s {json.dumps(['', *listing])}")],
         "literals": [{"id": m["name"], "executes": [run(f"tag @s remove map_{m['name']}"), run(f"warp tp {m['name']}")]}
-                     for m in server_maps] + [{"id": "rtp", "executes": map_rtp(server_maps)}],
+                     for m in server_maps] + random_literal + [{"id": "rtp", "executes": map_rtp(server_maps)}],
     }, indent=2)
 
 
@@ -609,15 +618,23 @@ def map_rtp(server_maps):
     return out
 
 
-def rtp_command(server_maps):
+RANDOM_WORLD = "worlds:random"
+
+
+def rtp_command(server_maps, random_world=False):
     # /rtp: a random spot on a random map (map_rtp). /rtp <map>: a random spot on that map. Both
-    # after the cooldown check.
+    # after the cooldown check. With a random world (mods/worlds, random.enabled), bare /rtp in it is a
+    # random spot in that world instead (datapacks/random).
     def run(command):
         return {"command": command, "op_level": 2, "silent": True}
 
+    executes = map_rtp(server_maps)
+    if random_world:
+        executes = [run(f"execute if dimension {RANDOM_WORLD} run function random:rtp/start")] + [
+            {**e, "command": f"execute unless dimension {RANDOM_WORLD} run {e['command']}"} for e in executes]
     return json.dumps({
         "id": "rtp",
-        "executes": map_rtp(server_maps),
+        "executes": executes,
         "literals": [{"id": m["name"], "executes": [
             run("function maps:rtp/cooldown"),
             run(f"execute if score @s maps_rtp_go matches 1 run function maps:rtp/{m['name']}"),
@@ -625,7 +642,7 @@ def rtp_command(server_maps):
     }, indent=2)
 
 
-def map_ops(bundle, name, d, server_maps, rtp_cooldown, with_map_command=True):
+def map_ops(bundle, name, d, server_maps, rtp_cooldown, with_map_command=True, random_world=False):
     store = host.data.get("world_store")
     if not store:
         raise SystemExit(f"{host.name} has no world_store but servers/{name}/maps/ lists maps")
@@ -639,8 +656,8 @@ def map_ops(bundle, name, d, server_maps, rtp_cooldown, with_map_command=True):
     bundle.put(f"{pack}/data/maps/function/tick.mcfunction", map_tick_function(server_maps))
     if with_map_command:
         # Not where mods/tweaks makes /map the same as /race (map = "race" in its tweaks.properties).
-        bundle.put(f"{d}/config/melius-commands/commands/map.json", map_command(server_maps))
-        bundle.put(f"{d}/config/melius-commands/commands/rtp.json", rtp_command(server_maps))
+        bundle.put(f"{d}/config/melius-commands/commands/map.json", map_command(server_maps, random_world))
+        bundle.put(f"{d}/config/melius-commands/commands/rtp.json", rtp_command(server_maps, random_world))
         bundle.put(f"{pack}/data/maps/function/rtp/cooldown.mcfunction", rtp_cooldown_function(rtp_cooldown))
         for m in rtp_pool(server_maps):
             for rel, text in rtp_functions(m).items():
@@ -1121,7 +1138,11 @@ for name, cfg in backends.items():
     extra_files(bundle, name, d)
     if maps.get(name):
         tweaks = cfg.get("config", {}).get("config/tweaks.properties", {})
-        changes += map_ops(bundle, name, d, maps[name], cfg.get("rtp_cooldown", 15), with_map_command=tweaks.get("map") != "race")
+        # The random world's reset interval in hours when it's on (the /map listing says it), else None.
+        worlds_props = cfg.get("config", {}).get("config/worlds.properties", {})
+        random_world = int(worlds_props.get("random.interval-hours", "3")) if worlds_props.get("random.enabled") == "true" else None
+        changes += map_ops(bundle, name, d, maps[name], cfg.get("rtp_cooldown", 15), with_map_command=tweaks.get("map") != "race",
+                           random_world=random_world)
 
     # /help: the server's help, then the network-wide one from the velocity server.toml.
     if cfg.get("help"):
@@ -1157,15 +1178,17 @@ for name, cfg in backends.items():
     # [flan]: deny = Flan world rules, ALLFALSE in every dimension of the server unless a player is in
     # /flan bypass (explicit dimensions, since Flan saves "*" back expanded, and "*" only reaches the
     # worlds loaded when Flan first reads it). Worlds not listed here (/world create, maps added by hand)
-    # get the overworld's rules from mods/regen (FlanAllWorldsMixin). Other keys are top-level
-    # keys of flan_config.json. Flan rewrites the file on every start, so it's compared as data. Also
+    # get the overworld's rules from mods/regen (FlanAllWorldsMixin). open = worlds with no world rules
+    # at all (an empty entry, so regen leaves them alone): anyone builds there but in claims, e.g.
+    # worlds:random. Other keys are top-level keys of flan_config.json. Flan rewrites the file on every start, so it's compared as data. Also
     # only from the next deploy after the first start.
     flan_config = f"{d}/config/flan/flan_config.json"
     if cfg.get("flan") and host.get_fact(File, path=flan_config):
         dims = ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"]
         dims += [f"maps:{m['name']}" for m in maps.get(name, [])]
         rules = {dim: {f"flan:{p}": "ALLFALSE" for p in cfg["flan"]["deny"]} for dim in dims}
-        wanted = {"globalDefaultPerms": rules, **{k: v for k, v in cfg["flan"].items() if k != "deny"}}
+        rules.update({dim: {} for dim in cfg["flan"].get("open", [])})
+        wanted = {"globalDefaultPerms": rules, **{k: v for k, v in cfg["flan"].items() if k not in ("deny", "open")}}
         current = host.get_fact(JsonFile, path=flan_config)
         if any(current.get(k) != v for k, v in wanted.items()):
             changes.append(files.put(name=f"{name}: Flan config", src=StringIO(json.dumps({**current, **wanted}, indent=2)),

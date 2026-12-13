@@ -50,7 +50,8 @@ import org.slf4j.LoggerFactory;
  * (staff) aren't limited, anywhere; with propwash.plotedit.staff (mods) they get the staff.* limits
  * instead, still only where they may build. Which WorldEdit commands players get is LuckPerms
  * (permissions.toml). Without FabricPlots but with Flan, it applies to every world of the server: only
- * where Flan lets them build, inside the world border.
+ * where Flan lets them build, inside the world border. worlds= (dimension ids, comma-separated) narrows it
+ * to those worlds, e.g. worlds:random on freestyle; everywhere else nobody is limited (or helped) by it.
  */
 public final class PlotEdit implements ModInitializer {
     static final Logger LOGGER = LoggerFactory.getLogger("plotedit");
@@ -73,6 +74,8 @@ public final class PlotEdit implements ModInitializer {
 
     // Where this applies: the plot world, or (a server with Flan instead of FabricPlots) every world of it.
     private static volatile boolean everyWorld;
+    // config worlds=: only these dimensions (empty: as above).
+    private static volatile Set<String> onlyWorlds = Set.of();
     static volatile boolean pauseAtLimit = true;
     private static MethodHandle flanStorage;
     private static MethodHandle flanContainer;
@@ -130,7 +133,12 @@ public final class PlotEdit implements ModInitializer {
     }
 
     private static boolean applies(ServerLevel level) {
-        return everyWorld || PLOTS.equals(level.dimension().identifier().toString());
+        String dimension = level.dimension().identifier().toString();
+        Set<String> only = onlyWorlds;
+        if (!only.isEmpty()) {
+            return only.contains(dimension);
+        }
+        return everyWorld || PLOTS.equals(dimension);
     }
 
     /** Staff, for the monitor's notices: those with the bypass (WorldEdit's permission check, so LuckPerms). */
@@ -280,9 +288,12 @@ public final class PlotEdit implements ModInitializer {
             Monitor.lagAlertMs = Math.max(1, Long.parseLong(p.getProperty("lag-alert-ms", "1000").trim()));
             Monitor.limitAlertCount = Math.max(1, Integer.parseInt(p.getProperty("limit-alert-count", "5").trim()));
             pauseAtLimit = Boolean.parseBoolean(p.getProperty("pause-at-limit", "true").trim());
+            onlyWorlds = java.util.Arrays.stream(p.getProperty("worlds", "").split(","))
+                    .map(String::trim).filter(w -> !w.isEmpty()).collect(java.util.stream.Collectors.toUnmodifiableSet());
             configModified = modified;
-            LOGGER.info("Limits: {} blocks per command, {} per {} s, selections up to {}; staff {}, {}",
-                    perCommand, perWindow, windowMs / 1000, maxSelection, staffPerCommand, staffPerWindow);
+            LOGGER.info("Limits: {} blocks per command, {} per {} s, selections up to {}; staff {}, {}; worlds: {}",
+                    perCommand, perWindow, windowMs / 1000, maxSelection, staffPerCommand, staffPerWindow,
+                    onlyWorlds.isEmpty() ? (everyWorld ? "all" : PLOTS) : onlyWorlds);
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Couldn't read {}; keeping the limits as they were", CONFIG, e);
         }
