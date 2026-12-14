@@ -3,7 +3,8 @@
 #   mc-wait-empty [--ignore-staff] [--ignore <player>]... [minutes]
 # --ignore-staff doesn't count helpers, mods, staff and admins (who stay on through maintenance);
 # --ignore <player> doesn't count that player (any case), with or without --ignore-staff.
-# deploy-prod-when-empty runs it before a deploy. A server that doesn't answer counts as empty.
+# deploy-prod-when-empty runs it before a deploy. A stopped server counts as empty; a running one
+# that doesn't answer (RCON down) counts as busy: players may be on it (minigames, 2026-12-14).
 # When nobody is on at the first check, maintenance goes on right away: the wait is only for
 # players who just left (they might come back).
 minutes=3
@@ -40,7 +41,12 @@ players() {
     local out count
     out=$(timeout 20 mc-rcon "$1" list 2>/dev/null | sed 's/§.//g')
     count=$(echo "$out" | grep -oE '[0-9]+' | head -1)
-    echo "${count:-0}"
+    if [ -z "$count" ]; then
+        # No answer: empty only if the server isn't running.
+        if systemctl is-active -q "mc@$1"; then echo "?"; else echo 0; fi
+        return
+    fi
+    echo "$count"
     echo "$out" | grep ': ' | sed 's/^.*: //' | tr ',' '\n' | sed 's/\[[^]]*\]//g; s/^ *//; s/ *$//' | grep -v '^$'
 }
 
@@ -72,6 +78,12 @@ while true; do
                 n=$((n + 1))
             fi
         done < <(players "$s")
+        if [ "$count" = "?" ]; then
+            n=1
+            busy="$busy $s:no-answer"
+            total=$((total + 1))
+            continue
+        fi
         [ "${count:-0}" -gt "$named" ] && n=$((n + count - named))
         if [ "$n" -gt 0 ]; then
             total=$((total + n))
