@@ -1,7 +1,7 @@
 type = "fabric"
 port = 25570
 # Prod (netcup, 32 GB since December 2026): heaps raised so no server hits its limit; after GC about 0.8 GB, up to 1.65 GB, with rare WorldEdit peaks.
-ram = "2560M"
+ram = "3G"
 jar = "fabric-server.jar"
 url = "https://meta.fabricmc.net/v2/versions/loader/26.3/0.19.5/1.1.2/server/jar"
 mods = [

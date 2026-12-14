@@ -1,7 +1,7 @@
 type = "fabric"
 port = 25574
 # Prod (netcup, 32 GB since December 2026): heaps raised so no server hits its limit; it reached its old 3G at peaks, and the random world (worlds:random) generates its terrain while players fly.
-ram = "6G"
+ram = "7G"
 jar = "fabric-server.jar"
 url = "https://meta.fabricmc.net/v2/versions/loader/26.3/0.19.5/1.1.2/server/jar"
 mods = [

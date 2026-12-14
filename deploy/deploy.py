@@ -776,7 +776,8 @@ if not LOCAL:
 
     # A safety net: on the old 16 GB prod the heaps plus Java's own memory filled the box and, without
     # swap, the kernel killed freestyle and the stall crashed hub and race (December 2026). Prod now has
-    # 32 GB (heaps about 17 GB, the rest kept for new servers); swap takes the pages nobody uses, low swappiness keeps the heaps in RAM.
+    # 32 GB (heaps about 21 GB: cut them back when new servers need the room); swap takes the pages
+    # nobody uses, low swappiness keeps the heaps in RAM.
     server.shell(
         name="4 GB swapfile",
         commands=[

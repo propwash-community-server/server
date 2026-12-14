@@ -1,7 +1,7 @@
 type = "fabric"
 port = 25575
 # Prod (netcup, 32 GB since December 2026): heaps raised so no server hits its limit; it reached its old 1.5G at peaks (after GC about 0.7 GB, 1.2-1.6 GB at most).
-ram = "3G"
+ram = "3584M"
 jar = "fabric-server.jar"
 url = "https://meta.fabricmc.net/v2/versions/loader/26.3/0.19.5/1.1.2/server/jar"
 mods = [
