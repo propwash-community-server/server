@@ -37,7 +37,8 @@ fi
 if [ -d /home/mc/kits ]; then
     extra="$extra /home/mc/kits"
 fi
-restic backup /home/mc/servers /var/backups/mariadb.sql $extra \
+# Always the same host name, so snapshots from before a move to a new box stay in the same forget group.
+restic backup --host propwash /home/mc/servers /var/backups/mariadb.sql $extra \
     --exclude '*.jar' --exclude libraries --exclude logs --exclude versions --exclude .fabric
 resume
 
