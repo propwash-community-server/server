@@ -1,7 +1,7 @@
 type = "fabric"
 port = 25576
-# 1G on dev was full in busy rounds (about 1 GB after GC).
-ram = "2G"
+# Prod (netcup, 32 GB since December 2026): heaps raised so no server hits its limit; it reached its old 2G in busy rounds (1G on dev was full too).
+ram = "3584M"
 jar = "fabric-server.jar"
 url = "https://meta.fabricmc.net/v2/versions/loader/26.3/0.19.5/1.1.2/server/jar"
 # As freestyle, without worlds and Drift Arena's cars.
