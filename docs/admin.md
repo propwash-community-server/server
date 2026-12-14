@@ -27,6 +27,21 @@ ssh <prod> mc-wait-empty 3 && uv run pyinfra deploy/inventory.py deploy/deploy.p
 `--ignore <player>` leaves out that one player, staff or not), then turns
 maintenance on; `mc-maintenance on|off` types it into the velocity console. Both arrive with a deploy.
 
+### A new server
+
+The deploy can't build the worlds from nothing: only some maps are in the world store (freestyle's and
+plots' live only in their worlds), so a map missing from the world fails with a 403. Copy the server
+folders from the old VPS first, then deploy; maps already in a world are skipped. With the old VPS
+still running, pull them from the new one (`-A` lends it your SSH key; the old VPS reads at idle priority):
+
+```
+ssh -A <new> "systemctl stop 'mc@*'; rsync -a --delete --exclude=logs/ --bwlimit=40000 --rsync-path='ionice -c3 nice -n19 rsync' root@<old>:/home/mc/servers/ /home/mc/servers/"
+```
+
+A host with `"standby": True` in the inventory runs the servers but not the Discord bot, the Ko-fi
+tunnel or the nightly backup, which must exist only once. Then the players' kits (`/home/mc/kits`), the
+MariaDB dump and the bot's `bridge.db` are copied over, and at the cutover the `prod` entry gets the new IP.
+
 ## Secrets
 
 | File | Contents |

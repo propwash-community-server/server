@@ -33,6 +33,9 @@ ROOT_OWNER = {"user": "root", "group": "root"}
 LOCAL = host.data.get("local", False)
 # The test inventory runs every server with the same, smaller amount of RAM.
 RAM = host.data.get("ram")
+# A standby host (a new VPS before the move) runs the servers but not what must exist only once: the
+# Discord bot, the Ko-fi tunnel and the nightly backup (it would write into the live repository).
+STANDBY = host.data.get("standby", False)
 
 configs = {p.parent.name: tomllib.loads(p.read_text(encoding="utf-8")) for p in sorted(ROOT.glob("servers/*/server.toml"))}
 velocity = configs.pop("velocity")
@@ -812,7 +815,7 @@ sql = files.put(name="database script", src=StringIO(mariadb_sql), dest="/root/m
 server.shell(name="databases + user", commands=["mysql < /root/mariadb.sql"], _if=sql.did_change)
 
 files.put(name="backup credentials", src=StringIO(backup_env + "\n"), dest="/etc/mc-backup.env", mode="600", **ROOT_OWNER)
-systemd.service(name="backup timer", service="mc-backup.timer", running=True, enabled=True, daemon_reload=True)
+systemd.service(name="backup timer", service="mc-backup.timer", running=not STANDBY, enabled=not STANDBY, daemon_reload=True)
 
 # --- Discord bot -----------------------------------------------------------
 
@@ -872,7 +875,7 @@ bot_changes.append(files.put(name="bot: .env", src=StringIO(bot_dotenv + "\n" + 
 files.file(name="bot: database.yml", path=f"{BOT_DIR}/bot/database.yml", user="bot", group="bot")
 
 # The API listens on 127.0.0.1:3006 for the bridge mods. The local stack has no Discord token, so only the API runs there.
-for unit in ["api"] if LOCAL else ["api", "bot"]:
+for unit in ["api"] if LOCAL or STANDBY else ["api", "bot"]:
     systemd.service(
         name=f"bot: restart {unit} if changed",
         service=f"propwash-bot@{unit}",
@@ -882,6 +885,8 @@ for unit in ["api"] if LOCAL else ["api", "bot"]:
         _if=any_changed(*bot_changes),
     )
     systemd.service(name=f"bot: {unit} running", service=f"propwash-bot@{unit}", running=True, enabled=True, daemon_reload=True)
+if STANDBY and not LOCAL:
+    systemd.service(name="bot: off on standby", service="propwash-bot@bot", running=False, enabled=False, daemon_reload=True)
 
 # Cloudflare Tunnel: Ko-fi's webhook reaches the bot API's POST /kofi (127.0.0.1:3006) through it, with
 # no port open on the VPS. The tunnel and its public hostname are set up in Cloudflare (Zero Trust >
@@ -908,7 +913,7 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 """
-if bot_keys.get("TUNNEL_TOKEN") and not LOCAL:
+if bot_keys.get("TUNNEL_TOKEN") and not LOCAL and not STANDBY:
     tunnel_changes = [
         server.shell(name="cloudflared", commands=[
             'case "$(uname -m)" in x86_64) a=amd64;; aarch64) a=arm64;; *) echo "no cloudflared build for $(uname -m)"; exit 1;; esac; '

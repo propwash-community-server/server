@@ -1,5 +1,6 @@
 # Key auth as root; point ~/.ssh/config at your key if it isn't a default one.
-prod = [("91.107.199.13", {"ssh_user": "root", "world_store": "https://fsn1.your-objectstorage.com/propwash-worlds"})]
+# netcup VPS 4000 G12.5 (Nuremberg) since December 2026; the Hetzner CX43 (91.107.199.13) before it.
+prod = [("62.83.181.100", {"ssh_user": "root", "world_store": "https://nbg1.your-objectstorage.com/propwash-store"})]
 
 # The containers from local/compose.yaml.
 local = [("@docker/propwash-local", {"local": True, "world_store": "http://store:8080/worlds"})]

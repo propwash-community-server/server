@@ -9,7 +9,7 @@ version = "v1.15.0+mc26.3"
 sha256 = { x86_64 = "091d7595738bf07f27299c50a3cc0ac7b1a44e510539141dcd9049e364f4015b", aarch64 = "891bde2112a153e943479068c5bf21570e59fc8084167332a1979d5aae79d8be" }
 # The world: the spawn area of the old Paper limbo's mountains map (spawn +-96 blocks, all heights),
 # saved on dev with WorldEdit (//schem save ... sponge.3). PicoLimbo puts its lowest corner at 0 0 0.
-schematic = "https://fsn1.your-objectstorage.com/propwash-worlds/limbo/picolimbo-spawn-20261206.schem"
+schematic = "https://nbg1.your-objectstorage.com/propwash-store/limbo/picolimbo-spawn-20261206.schem"
 
 # Sent in chat by the proxy (mods/limbodisplays) right after PicoLimbo's welcome, because PicoLimbo can't send
 # links. MiniMessage (palette.toml tags too).
