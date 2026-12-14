@@ -774,9 +774,10 @@ if not LOCAL:
         commands=["ufw allow 22/tcp", "ufw allow 25565/tcp", "ufw allow 24454/udp", "ufw --force enable"],
     )
 
-    # The heaps plus Java's own memory fill prod's 16 GB (about 15 GB, heaps reach their limit at peaks):
-    # without swap the kernel killed freestyle and the stall crashed hub and race (December 2026). Swap
-    # takes the pages nobody uses; low swappiness keeps the heaps in RAM.
+    # A safety net: on the old 16 GB prod the heaps plus Java's own memory filled the box and, without
+    # swap, the kernel killed freestyle and the stall crashed hub and race (December 2026). Prod now has
+    # 32 GB (heaps about 21 GB: cut them back when new servers need the room); swap takes the pages
+    # nobody uses, low swappiness keeps the heaps in RAM.
     server.shell(
         name="4 GB swapfile",
         commands=[
