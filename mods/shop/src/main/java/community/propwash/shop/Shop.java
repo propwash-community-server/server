@@ -10,10 +10,10 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
 /**
- * /shop: a clickable link to the Ko-fi shop (pets and drone trails) in chat, on every server. Any player
+ * /shop (and /donate, /buy, /support): a clickable link to the Ko-fi shop (pets and drone trails) in chat, on every server. Any player
  * can use it; the link text and the Ko-fi address are fixed here, like the link on the hub sign.
  */
-@Plugin(id = "shop", name = "Shop", version = "1.0.2",
+@Plugin(id = "shop", name = "Shop", version = "1.0.3",
         description = "/shop: the Ko-fi shop link")
 public final class Shop {
     private static final String KOFI_URL = "https://ko-fi.com/propwashfpv";
@@ -33,7 +33,7 @@ public final class Shop {
 
     @Subscribe
     public void onInitialize(ProxyInitializeEvent event) {
-        proxy.getCommandManager().register(proxy.getCommandManager().metaBuilder("shop").plugin(this).build(),
+        proxy.getCommandManager().register(proxy.getCommandManager().metaBuilder("shop").aliases("donate", "buy", "support").plugin(this).build(),
                 new SimpleCommand() {
                     @Override
                     public void execute(Invocation invocation) {
