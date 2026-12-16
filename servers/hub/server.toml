@@ -30,7 +30,7 @@ mods = [
     "https://nbg1.your-objectstorage.com/propwash-store/mods/quiet-1.2.0-26.3.jar",
     # As on freestyle, race and plots, and the hub's walk-in portals ([config."config/tweaks.properties"] below).
     # Our mods/tweaks, built and uploaded by hand.
-    "https://nbg1.your-objectstorage.com/propwash-store/mods/tweaks-1.34.0-26.3.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/tweaks-1.34.1-26.3.jar",
     # /sign: colours and click commands on signs, for staff (mods/signs).
     "https://nbg1.your-objectstorage.com/propwash-store/mods/signs-1.0.0-26.3.jar",
     # /sudo <player> <command> for admins (mods/sudo).

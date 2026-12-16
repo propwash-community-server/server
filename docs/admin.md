@@ -184,7 +184,7 @@ updating Vanish, check that un-vanishing still shows you right away.
 nearest drone tagged `pw_owner_<their name>` in the map they're in (loaded), not while it's flying,
 at most every 5 seconds. It takes no arguments, so nobody can aim it at someone else's drone.
 
-`/workbench` (everyone, every server with Propwash, `mods/tweaks`) opens the drone workbench wherever the
+`/workbench` or `/wb` (everyone, every server with Propwash, `mods/tweaks`) opens the drone workbench wherever the
 player is: build, salvage, recycle and paint as at a workbench block. It stays open until they close it, and
 anything left in it goes back to their inventory.
 

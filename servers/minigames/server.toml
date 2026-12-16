@@ -36,7 +36,7 @@ mods = [
     "https://cdn.modrinth.com/data/Si383TIH/versions/dAcEMeRZ/flan-26.3-1.12.8.b-fabric.jar",
     "https://cdn.modrinth.com/data/7IbzD4Zm/versions/MBoj4XJ8/SignedVelocity-Fabric-1.5.0.jar",
     "https://nbg1.your-objectstorage.com/propwash-store/mods/quiet-1.2.0-26.3.jar",
-    "https://nbg1.your-objectstorage.com/propwash-store/mods/tweaks-1.34.0-26.3.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/tweaks-1.34.1-26.3.jar",
     "https://nbg1.your-objectstorage.com/propwash-store/mods/signs-1.0.0-26.3.jar",
     # /sudo <player> <command> for admins (mods/sudo).
     "https://nbg1.your-objectstorage.com/propwash-store/mods/sudo-1.0.0-26.3.jar",

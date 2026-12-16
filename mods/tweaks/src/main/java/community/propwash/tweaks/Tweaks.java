@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
  * propwash.map.<name> runs /map <name> for the player, before claim protection refuses the click. /debugstick gives a debug stick in the plot world, where everyone
  * may use one (DebugStickMixin), only one at a time. /flyspeed <0-10> sets the player's flying speed
  * (up to the highest propwash.flyspeed.<1-10> the player has). /enderchest, /ec, /echest open the
- * player's ender chest (propwash.enderchest). /workbench opens the drone workbench anywhere (Workbench).
+ * player's ender chest (propwash.enderchest). /workbench (/wb) opens the drone workbench anywhere (Workbench).
  *
  * Drones go with their owner: when a player leaves this server (logs off or switches server), their
  * drones (pw_owner_<name>) are removed from every loaded map, and a drone that loads later (a chunk
