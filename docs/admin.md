@@ -184,6 +184,10 @@ updating Vanish, check that un-vanishing still shows you right away.
 nearest drone tagged `pw_owner_<their name>` in the map they're in (loaded), not while it's flying,
 at most every 5 seconds. It takes no arguments, so nobody can aim it at someone else's drone.
 
+`/workbench` (everyone, every server with Propwash, `mods/tweaks`) opens the drone workbench wherever the
+player is: build, salvage, recycle and paint as at a workbench block. It stays open until they close it, and
+anything left in it goes back to their inventory.
+
 `/dronetp` (everyone, also `mods/tweaks`) takes the player to their own drone (a player has one,
 `pw_owner_<name>`) on any map of that server, if it's not flying (also when it's in an unloaded chunk: tweaks remembers where each drone was when its chunk unloaded). Staff
 (`propwash.dronetp.others`) can add a player's name to go to theirs. `/kill drone <player>`
