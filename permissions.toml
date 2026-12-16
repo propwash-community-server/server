@@ -190,8 +190,9 @@ permissions = [
     # /flyspeed on the hub, freestyle, race and plots (mods/tweaks), up to the highest
     # propwash.flyspeed.<1-10> held.
     "propwash.flyspeed.6",
-    # /enderchest, /ec, /echest on freestyle, race and plots (mods/tweaks).
-    "propwash.enderchest",
+    # /enderchest, /ec, /echest on plots only (mods/tweaks): on freestyle and race it was only a
+    # hidden stash, so supporters don't get it there.
+    "propwash.enderchest server=plots",
     # Drone trails (mods/trails): using the ones they own (bought on Ko-fi, or kept from a supporter
     # streak, trails-streak-<n> below). Without it /trail shows them grey.
     "propwash.trails.use",
