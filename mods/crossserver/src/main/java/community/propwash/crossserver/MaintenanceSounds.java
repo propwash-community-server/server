@@ -18,8 +18,11 @@ import org.slf4j.Logger;
  * left means it has just broadcast for n + 1.
  */
 final class MaintenanceSounds {
-    private static final Sound COUNTDOWN = Sound.sound(Key.key("block.note_block.bit"), Sound.Source.MASTER, 1f, 1f);
-    private static final Sound CHANGED = Sound.sound(Key.key("block.note_block.bell"), Sound.Source.MASTER, 1f, 1f);
+    // The sound is at the player, but a drone pilot hears from the drone: above 1, volume is not louder
+    // but carries further (16 blocks each), so this is heard at any distance.
+    private static final float VOLUME = 10_000f;
+    private static final Sound COUNTDOWN = Sound.sound(Key.key("block.note_block.bit"), Sound.Source.MASTER, VOLUME, 1f);
+    private static final Sound CHANGED = Sound.sound(Key.key("block.note_block.bell"), Sound.Source.MASTER, VOLUME, 1f);
     private static final long PERIOD_MS = 200;
 
     private final ProxyServer proxy;
