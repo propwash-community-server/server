@@ -369,7 +369,7 @@ def extra_files(bundle, name, d):
 
 
 # Maps are dimensions (maps:<name>) whose region files come from the store, void around them
-# (or superflat with flat = true in the map's toml).
+# (or superflat with flat = true in the map's toml, or its generator's own layers).
 MAP_PACK = json.dumps({"pack": {"description": "Propwash maps", "min_format": 121, "max_format": 999}})
 # Each map has its own clock (so /time on a map only changes that map), started paused at noon once.
 # The vanilla files come from the 26.3 server jar; copy them again when upgrading Minecraft.
@@ -386,6 +386,19 @@ SUPERFLAT = {"biome": "minecraft:plains", "layers": [
 VOID = {"biome": "minecraft:the_void", "layers": []}
 
 
+def map_generator(m):
+    """Flat world settings for what's around the map, in chunks its save doesn't have."""
+    if "generator" not in m:
+        return SUPERFLAT if m.get("flat") else VOID
+    g = m["generator"]
+    return {
+        "biome": g["biome"],
+        "layers": [{"block": f"minecraft:{block}", "height": height} for block, height in g["layers"]],
+        # Without this, a flat world gets every structure its biome has (ocean monuments, shipwrecks).
+        "structure_overrides": [],
+    }
+
+
 def map_pack_files(m):
     """Datapack files (path under data/ -> JSON) for the map dimension maps:<name>."""
     name = m["name"]
@@ -399,7 +412,7 @@ def map_pack_files(m):
         },
         f"maps/dimension/{name}.json": {
             "type": clock,
-            "generator": {"type": "minecraft:flat", "settings": SUPERFLAT if m.get("flat") else VOID},
+            "generator": {"type": "minecraft:flat", "settings": map_generator(m)},
         },
     }
 
