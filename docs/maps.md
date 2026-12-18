@@ -30,7 +30,9 @@ slow.
    border = { x = 24, z = 32, size = 224 }
    ```
 
-   Past the border, only void would be generated. It is set on every start, so changing it
+   Chunks the save doesn't have are void, also inside the border. `generator = { biome = "minecraft:deep_ocean",
+   layers = [["bedrock", 1], ["water", 20]] }` fills them with flat layers instead, from y -64 up (Tideworn's sea).
+   The border is set on every start, so changing it
    takes effect on the next deploy. `rank = "Beginner"` (or `"Intermediate"`, `"Advanced"`, `"Pro"`)
    ranks the map: `/race` groups its race courses under it ([Race courses](servers.md#race-courses)). A map made by more than one person lists its roles, one line each:
    `credits = ["Uncrashed map by SHO", "Adapted by pincil"]` shows the lines under the title when a player

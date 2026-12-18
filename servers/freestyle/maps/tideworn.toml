@@ -1,0 +1,8 @@
+title = "Tideworn"
+author = "milkshake_mp3"
+# Covers the city, x -3744..3775 and z -2160..1999 (a square: borders can't be rectangles).
+border = { x = 0, z = -80, size = 7616 }
+# The save's own ocean (its superflat layers, water up to y 62), so the sea goes on to the border.
+generator = { biome = "minecraft:deep_ocean", layers = [["bedrock", 1], ["deepslate", 101], ["mud", 5], ["water", 20]] }
+# Where /rtp lands: x and z ranges (inside the border). About 40% of it is land or roofs, the rest water.
+rtp_area = { x = [-3700, 3700], z = [-2150, 1990] }
