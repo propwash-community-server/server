@@ -45,7 +45,7 @@ plugins = [
     # /tpa, /tpahere, /tpaccept, /tpdeny, staff /tp and /invsee across servers: our mods/crossserver,
     # built and uploaded by hand; see docs/admin.md#teleporting-and-invsee. Players a server refuses on
     # joining (no Fabric, other version, missing mods) go to limbo instead (docs/servers.md#limbo).
-    "https://nbg1.your-objectstorage.com/propwash-store/mods/crossserver-1.10.3.jar",
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/crossserver-1.10.4.jar",
     # Limbo's text displays (PicoLimbo shows no entities): our mods/limbodisplays, built and uploaded by
     # hand, on PacketEvents (a packet library; its version at least packetevents_version in the mod).
     "https://cdn.modrinth.com/data/HYKaKraK/versions/p0asH9aC/packetevents-velocity-2.14.0.jar",
