@@ -564,6 +564,30 @@ server, and proxy commands (`/server`, `/msg` and others Velocity handles) don't
 Players with `propwash.sudo.exempt` (so admins) can't be targeted. Each use is in the server log, and
 other ops see it in grey.
 
+## Spectate
+
+Mods, staff and admins (`propwash.spectate`) see what a player sees with `/spectate <player>`, whichever of
+the hub, freestyle, race, plots and minigames that player is on: through their eyes, or in
+Propwash's own FPV picture (roll included, no goggles needed) while they fly FPV. It follows them to other worlds
+and servers. `/spectate` or sneaking stops, in the FPV picture Esc or a right click. The
+spectating is our Fabric mod [`mods/spectate`](../mods/spectate/) (it replaces vanilla's `/spectate`); the command
+and the moves between servers are the proxy's ([`mods/crossserver`](../mods/crossserver/) `Spectate`), which tells
+the servers over rcon (`spectatefor`, console only).
+
+- The staff member's body stays where it was, as a mannequin that looks just like them (none while vanished), also while they
+  spectate on another server. They go back to that spot, game mode and all, when they stop, when the player
+  leaves, or when they next join that server after a disconnect or crash. Teleporting meanwhile (`/tp`, `/hub`,
+  ...) ends it at the new place.
+- They become `[AFK]` after 15 minutes without chatting or running a command, the time of the automatic AFK: at once
+  would give them away. The tab list keeps them on the server they were on (TAB placeholders
+  `%propwash-server%` and `%propwash-map%`), without the map name, and no "arrived from" message is sent.
+- While the player flies on a race course (any server with Propwash), a sidebar shows their lap, time, next gate, split,
+  last and best lap, their leaderboard time and the record, and what Propwash tells the pilot (gate splits, laps, missed
+  gates, countdown, finish) shows too. The server times it from the drone's moves with Propwash's own lap tracker: lap times
+  are the pilot's own, splits can be a few hundredths off. In a minigame run it's the run's score (`mods/minigames`).
+- Not from a minigame round or while flying a drone, and not to limbo.
+- The player isn't told. Each use is in the server log.
+
 ## Pets
 
 `/pet` lists the pets a player may have and `/pet <name>` picks one (`/pet off` puts it away), on the

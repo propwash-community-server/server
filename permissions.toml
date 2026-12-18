@@ -352,6 +352,8 @@ permissions = [
     # /record, like creators, and being told when someone is recording (mods/crossserver).
     "propwash.record",
     "propwash.record.see",
+    # /spectate <player>: see what they see (mods/spectate).
+    "propwash.spectate",
     # Staff chat channel (/staff, /sc, or start a message with #).
     "carbon.channel.staff",
     "carbon.channel.staff.see",
@@ -436,6 +438,8 @@ permissions = [
     # /record, like creators, and being told when someone is recording (mods/crossserver).
     "propwash.record",
     "propwash.record.see",
+    # /spectate <player>: see what they see (mods/spectate).
+    "propwash.spectate",
     "minecraft.command.gamemode",
     "minecraft.command.teleport",
     "minecraft.command.tp",

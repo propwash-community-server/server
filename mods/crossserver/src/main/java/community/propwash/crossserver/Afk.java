@@ -4,6 +4,7 @@ import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.command.CommandExecuteEvent;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
+import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import java.io.IOException;
@@ -24,7 +25,8 @@ import org.slf4j.Logger;
  * proxy can't see either, so every few seconds it asks the server over rcon where each AFK player is
  * and their score in propwash.drone, which mods/tweaks raises while their drone moves), run /afk
  * again or leave. Anyone who runs a command naming an AFK player (/msg, /tp, /tpa, ...) is told so,
- * unless they can't see that player (vanished); the command still runs.
+ * unless they can't see that player (vanished); the command still runs. Spectating staff (Spectate) can't move, so they
+ * become AFK after as long without doing anything as the servers' own automatic AFK takes: at once would give them away.
  */
 final class Afk {
     static final String PLACEHOLDER = "%propwash-afk%";
@@ -55,6 +57,23 @@ final class Afk {
     /** Whether the first player may see the second (not vanished, or allowed to see vanished players). */
     private final BiPredicate<Player, Player> visible;
     private final Map<UUID, Seen> afk = new ConcurrentHashMap<>();
+    /** auto_afk_time of Essential Commands, the same on every server. */
+    private static final long IDLE_NANOS = TimeUnit.MINUTES.toNanos(15);
+    /** Whoever is spectating: moving doesn't end their AFK. */
+    private final Map<UUID, Held> held = new ConcurrentHashMap<>();
+
+    private static final class Held {
+        /** AFK before they began to spectate. */
+        final boolean before;
+        /** When they last did something. */
+        volatile long active = System.nanoTime();
+        /** AFK for having done nothing since, not by /afk. */
+        volatile boolean idle;
+
+        Held(boolean before) {
+            this.before = before;
+        }
+    }
 
     Afk(ProxyServer proxy, Object plugin, Logger logger, Console console, BiPredicate<Player, Player> visible) {
         this.proxy = proxy;
@@ -90,11 +109,53 @@ final class Afk {
     }
 
     private void toggle(Player player) {
+        Held hold = held.get(player.getUniqueId());
+        if (hold != null) {
+            hold.idle = false;
+            hold.active = System.nanoTime();
+        }
         if (afk.remove(player.getUniqueId()) != null) {
             back(player);
         } else {
             afk.put(player.getUniqueId(), new Seen(null, null, null));
             player.sendMessage(Component.text("You're AFK until you move or /afk again.", NamedTextColor.GRAY));
+        }
+    }
+
+    /** Until released, what AFK they are doesn't depend on where they are. */
+    void hold(UUID player) {
+        held.putIfAbsent(player, new Held(afk.containsKey(player)));
+    }
+
+    /** As they were before hold. */
+    void release(UUID player) {
+        Held hold = held.remove(player);
+        if (hold != null && !hold.before) {
+            afk.remove(player);
+        } else if (hold != null) {
+            afk.replace(player, new Seen(null, null, null)); // from where they are now
+        }
+    }
+
+    /** AFK for whoever spectates and hasn't done anything for long enough. */
+    private void checkIdle() {
+        long now = System.nanoTime();
+        held.forEach((id, hold) -> {
+            if (now - hold.active >= IDLE_NANOS && afk.putIfAbsent(id, new Seen(null, null, null)) == null) {
+                hold.idle = true;
+            }
+        });
+    }
+
+    /** A spectator said or ran something: not idle. */
+    private void active(UUID player) {
+        Held hold = held.get(player);
+        if (hold != null) {
+            hold.active = System.nanoTime();
+            if (hold.idle) {
+                hold.idle = false;
+                afk.remove(player);
+            }
         }
     }
 
@@ -104,7 +165,11 @@ final class Afk {
 
     /** Ends AFK for whoever moved since the last check; the first check (or a new server) just notes where they are. */
     private void checkMoved() {
+        checkIdle();
         for (UUID id : afk.keySet()) {
+            if (held.containsKey(id)) {
+                continue;
+            }
             Player player = proxy.getPlayer(id).orElse(null);
             String server = player == null ? null : player.getCurrentServer().map(s -> s.getServerInfo().getName()).orElse(null);
             if (server == null) {
@@ -157,11 +222,22 @@ final class Afk {
     }
 
     @Subscribe
+    public void onChat(PlayerChatEvent event) {
+        active(event.getPlayer().getUniqueId());
+    }
+
+    @Subscribe
     public void onCommand(CommandExecuteEvent event) {
-        if (afk.isEmpty() || !(event.getCommandSource() instanceof Player sender)) {
+        if (!(event.getCommandSource() instanceof Player sender)) {
             return;
         }
         String[] words = event.getCommand().trim().split("\\s+");
+        if (!words[0].equalsIgnoreCase("afk")) { // that one sees to it itself
+            active(sender.getUniqueId());
+        }
+        if (afk.isEmpty()) {
+            return;
+        }
         for (int i = 1; i < words.length; i++) {
             Player target = proxy.getPlayer(words[i]).orElse(null);
             if (target != null && target != sender && afk.containsKey(target.getUniqueId()) && visible.test(sender, target)) {
@@ -174,5 +250,6 @@ final class Afk {
     @Subscribe
     public void onLeave(DisconnectEvent event) {
         afk.remove(event.getPlayer().getUniqueId());
+        held.remove(event.getPlayer().getUniqueId());
     }
 }
