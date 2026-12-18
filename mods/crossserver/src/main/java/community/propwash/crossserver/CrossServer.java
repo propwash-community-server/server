@@ -44,14 +44,14 @@ import org.slf4j.Logger;
  * (the vanish plugin) can't be found by those who can't see them (propwash.vanish.see). Admin /exempt
  * (propwash.exempt) toggles the propwash.exempt tag (boats, projectiles, dropping items) on every server:
  * kept here and set over rcon on each server the player arrives on. /vote: see Vote. Sounds with the
- * Maintenance plugin's messages: see MaintenanceSounds. /afk: see Afk. /record: see Recording. /ping: see Ping. Players a server refuses on joining go to limbo: see Limbo.
+ * Maintenance plugin's messages: see MaintenanceSounds. /afk: see Afk. Staff /spectate: see Spectate. /record: see Recording. /ping: see Ping. Players a server refuses on joining go to limbo: see Limbo.
  *
  * As a Predicate of players, for the announcements plugin: whether they're in recording mode.
  */
-@Plugin(id = "crossserver", name = "CrossServer", version = "1.10.4",
+@Plugin(id = "crossserver", name = "CrossServer", version = "1.11.1",
         description = "Teleporting and /invsee across servers",
         dependencies = {@Dependency(id = "vanish", optional = true), @Dependency(id = "maintenance", optional = true),
-                @Dependency(id = "tab", optional = true),
+                @Dependency(id = "tab", optional = true), @Dependency(id = "luckperms", optional = true),
                 @Dependency(id = "carbonchat", optional = true), @Dependency(id = "networkjoinmessages", optional = true)})
 public final class CrossServer implements Predicate<Player> {
     private static final String TPA = "propwash.tpa";
@@ -115,7 +115,10 @@ public final class CrossServer implements Predicate<Player> {
         new MaintenanceSounds(proxy, this, logger).register();
         new Limbo(proxy, this, logger).register();
         new Ping(proxy, this, this::visible).register();
-        new Afk(proxy, this, logger, (server, command) -> Rcon.run(port(server), password(), command), this::visible).register();
+        Afk.Console console = (server, command) -> Rcon.run(port(server), password(), command);
+        Afk afk = new Afk(proxy, this, logger, console, this::visible);
+        afk.register();
+        new Spectate(proxy, this, logger, console, this::visible, afk).register();
         proxy.getCommandManager().register(proxy.getCommandManager().metaBuilder("exempt").plugin(this).build(),
                 new SimpleCommand() {
                     @Override

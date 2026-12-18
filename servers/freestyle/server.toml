@@ -54,6 +54,8 @@ mods = [
     "https://nbg1.your-objectstorage.com/propwash-store/mods/signs-1.0.0-26.3.jar",
     # /sudo <player> <command> for admins (mods/sudo).
     "https://nbg1.your-objectstorage.com/propwash-store/mods/sudo-1.0.0-26.3.jar",
+    # /spectate <player> for staff (mods/spectate).
+    "https://nbg1.your-objectstorage.com/propwash-store/mods/spectate-1.2.1-26.3.jar",
     # Players no longer turn invisible to each other after server switches or un-vanishing: re-sends
     # their tab entries and bodies shortly after (mods/seeplayers). Our mod, built and uploaded by hand.
     "https://nbg1.your-objectstorage.com/propwash-store/mods/seeplayers-1.0.0-26.3.jar",

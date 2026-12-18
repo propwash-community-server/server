@@ -17,6 +17,8 @@ dependencies {
     annotationProcessor "com.velocitypowered:velocity-api:${project.velocity_version}"
     // [AFK] in the tab list (Afk): the newest TAB API on JitPack, the same placeholder API as the 6.2.0 we run.
     compileOnly('com.github.NEZNAMY:TAB-API:6.1.2') { transitive = false }
+    // Moving spectating staff without a join message (Spectate).
+    compileOnly 'net.luckperms:api:5.4'
     // Leaving players in recording mode out of chat (Recording); the Carbon we run is this version.
     compileOnly('de.hexaoxi:carbonchat-api:3.0.0-beta.39') { transitive = false }
 }

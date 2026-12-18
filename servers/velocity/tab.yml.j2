@@ -16,7 +16,7 @@ scoreboard-teams:
   # Highest role first, as the prefix in permissions.toml says.
   sorting-types:
     - "PLACEHOLDER_HIGH_TO_LOW:%luckperms-weight%"
-    - "PLACEHOLDER_A_TO_Z:%server%"
+    - "PLACEHOLDER_A_TO_Z:%propwash-server%"
     - "PLACEHOLDER_A_TO_Z:%player%"
   case-sensitive-sorting: false
   can-see-friendly-invisibles: false
@@ -88,12 +88,14 @@ placeholder-output-replacements:
 {%- endfor %}
     else: ""
 
+# %propwash-server% and %propwash-map% (mods/crossserver Spectate) are the player's server, or for spectating staff
+# the one they were on, and no map.
 conditions:
   map:
     conditions:
-      - "%server%=freestyle"
-      - "%server%=race"
-      - "%server%=minigames"
+      - "%propwash-map%=freestyle"
+      - "%propwash-map%=race"
+      - "%propwash-map%=minigames"
     type: OR
     true: "%world%"
     false: ""
