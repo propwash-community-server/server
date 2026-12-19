@@ -99,7 +99,8 @@ lpv user <name> parent add senior-builder
 
 `supporter` is for Ko-fi donors: the `[Supporter]` tag, `/fly` on the hub, freestyle and race, and `/flyspeed <0-10>`
 on the hub, freestyle, race and plots (mods/tweaks: up to the highest `propwash.flyspeed.<1-10>` a player has, supporters 6), and `/enderchest`
-(`/ec`, `/echest`) on plots only (mods/tweaks, `propwash.enderchest`), and 4 plots; below the builder ranks (a
+(`/ec`, `/echest`) on plots only (mods/tweaks, `propwash.enderchest`), 4 plots, and 8 saved drones on
+minigames instead of 2 (`propwash.minigames.drones.supporter`); below the builder ranks (a
 builder who donates still shows `[Builder]`). By hand: `lpv user <name> parent add supporter`.
 
 `creator` (light purple `[Creator]`, between supporters and builders) is for content creators: everything

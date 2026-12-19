@@ -207,6 +207,8 @@ permissions = [
     "propwash.help.supporter",
     # Four plots instead of two (the highest fabricplots.limit.<n> wins: builders keep their 10).
     "fabricplots.limit.4 server=plots",
+    # 8 saved drones at the minigames lobby's drone stand instead of 2 (the minigames mod).
+    "propwash.minigames.drones.supporter server=minigames",
 ]
 
 # Supporter trails (mods/trails): the mod looks into trails-streak-<n> for a player who has been a

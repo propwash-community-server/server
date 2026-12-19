@@ -63,7 +63,8 @@ lost the maps, warps and race courses of the other. Players get there through th
 `minigames` runs Javi's minigames mod ([github.com/Itsj5j6j7/minigames](https://github.com/Itsj5j6j7/minigames),
 jar in the world store): Sheep Joust, Hide and Seek, Battle Royale, Mosslorn Run and Laminar Run. Players
 walk up to a game's mannequin in the lobby (`maps:lobby`), play in parties (`/party`, `/ready`, `/leave`)
-and fly their own drone, pasted once at the lobby's drone stand. Settings are
+and fly their own drone: share codes saved at the lobby's drone stand, where they pick one (2 besides the
+default drone, supporters and staff 8: `propwash.minigames.drones.supporter`). Settings are
 [`files/config/minigames.json`](../servers/minigames/files/config/minigames.json); staff set up the lobby with
 `/minigames npc|dronestand|leaderboard` (`propwash.minigames.admin`). Players get there through the hub's
 `portal.minigames` and `/minigames` there; staff also with `/server minigames`.
