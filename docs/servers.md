@@ -70,11 +70,13 @@ and fly their own drone, pasted once at the lobby's drone stand. Settings are
 
 Its world (lobby, Mosslorn, the Battle Royale map; the games' own `minigames:*` worlds come in the jar) was
 built on dev and put in place by hand before the first deploy, from `minigames/minigames-world-20261203.tar.gz`
-in the world store, like limbo's. It has no `maps/` folder on purpose: the deploy would add `/map`, `/rtp` and
+in the world store, like limbo's; the lobby's region `r.0.-1` was replaced on 2026-12-19 (the bigger run
+leaderboard wall) from `minigames/minigames-lobby-20261219.tar.gz`. It has no `maps/` folder on purpose: the deploy would add `/map`, `/rtp` and
 their datapack; the maps' dimensions are in the world's own `datapacks/maps`, and `/race` there goes to the
 race server. mods/regen is there only so Flan's rules reach every world (drones break nothing there).
 The lobby leaderboards are `text_display` entities in the world; the scores are in
-`world/minigames/leaderboard.json`. To reset them, stop the server and move that file aside (with the
+`world/minigames/leaderboard.json`, and the endless runs' weekly ones (Monday to Sunday, UTC) in
+`leaderboard-week.json` beside it. To reset them, stop the server and move the file aside (with the
 server running the mod would write its scores back).
 
 The endless runs score points since 0.3.0 (blocks flown, more the faster, plus coins drawn by the maps
