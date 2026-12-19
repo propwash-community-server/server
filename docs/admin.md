@@ -432,9 +432,13 @@ it too. Its commands need `maintenance.admin` (admins, through `*`).
 |---|---|
 | Close the network | `/maintenance on` |
 | Open it again | `/maintenance off` |
+| Set the server list's second line (e.g. `Will be back in about 3 mins`), before or during it | `/maintenance setreason <text>` |
 | Close it after a while (e.g. `10m`) | `/maintenance starttimer <time>` |
 | Open it again after a while | `/maintenance endtimer <time>` |
 | Close it after a while, for a while | `/maintenance scheduletimer <in> <for>` |
+
+The second line goes back to "We will be back soon!" when maintenance goes off (deploy.py sets this up in the
+plugin's `config.yml`). While an `endtimer` runs, the server list shows its countdown instead.
 
 After a proxy restart, players join as soon as the proxy is up; while the hub is still starting, they
 land on freestyle and race (the velocity `try` list), and with neither up, they're told to try again later.

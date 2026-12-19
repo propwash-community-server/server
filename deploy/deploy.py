@@ -973,7 +973,8 @@ v = f"{SERVERS}/velocity"
 files.directory(name="velocity folder", path=v, **OWNER)
 bundle = Bundle("velocity", v)
 libertybans_sql = f"{v}/plugins/libertybans/sql.yml"
-bundle.contents(config_paths(v, velocity) + [libertybans_sql])
+maintenance_yml = f"{v}/plugins/maintenance/config.yml"
+bundle.contents(config_paths(v, velocity) + [libertybans_sql, maintenance_yml])
 
 start_script(bundle, f"{v}/start.sh", velocity["jar"], RAM or velocity["ram"])
 service_env(bundle, "velocity", "end")
@@ -1012,6 +1013,22 @@ if libertybans_sql in bundle.remote:
         "  user": "minecraft",
         "  password": mariadb_password,
     }.items()])
+
+# Maintenance writes config.yml on first start. From the next deploy, the server list's second line during
+# maintenance is the text of /maintenance setreason, back to the standard one when maintenance goes off.
+# Only the plugin's defaults are replaced: it saves the file itself (the current text, lists in another layout).
+if maintenance_yml in bundle.remote:
+    text = bundle.remote[maintenance_yml].decode()
+    soon = "We will be back soon!"
+    for default, ours in {
+        f"\n    - <red>Currently under maintenance<br><gradient:#fbffc2:#0fffff>{soon}\n":
+            "\n    - <red>Currently under maintenance<br><gradient:#fbffc2:#0fffff>%REASON%\n",
+        "\nactive-reason: ''\n": f"\nactive-reason: {soon}\n",
+        "\ncommands-on-maintenance-disable: []\n":
+            f"\ncommands-on-maintenance-disable:\n- maintenance setreason {soon}\n",
+    }.items():
+        text = text.replace(default, ours)
+    bundle.put(maintenance_yml, text)
 
 changes = [
     files.download(name="velocity jar", src=velocity["url"], dest=f"{v}/{velocity['jar']}", **OWNER),
